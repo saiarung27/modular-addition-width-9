@@ -31,6 +31,11 @@ The theorem `remaining` in `MaisO62.lean` states exactly what is left. A width-1
 | `Three.lean` | `Core.no_three` and `Core.omission` | Part III |
 | `Dense.lean` | `Aligned.doublets`, pure products come in doublets, and `Param.diag`, `Param.triple`, an abstract common parametrization | Part II, Section 5 and Part IV.A, Section 8.1 |
 | `Apply.lean` | `Aligned.param`: the parametrization holds for every core, whatever the number of doublets | Part IV, the reductions at the start of A to D |
+| `Chart.lean`, `Rows.lean` | Real nodes, common poles and real scales; zero bias on doublets; the corrections and their phase (`Core.CC.nonreal`) | Part IV, setup |
+| `Five.lean`, `CoreFive.lean` | `Core.not_three`: no core has three doublets | Part IV.D, by a shorter argument |
+| `CoreNine.lean` | `Core.not_one`: no core has exactly one doublet | Part IV.B |
+| `Eleven.lean`, `CoreEleven.lean` | `Core.not_zero`: every core has a doublet | Part IV.A, by a shorter argument |
+| `Last.lean` | `last_case`: a width-15 network would give a core with exactly two doublets | |
 
 ## Proof used for the connected bound
 
@@ -40,15 +45,14 @@ Let a connected family of nonzero products `x_a ⊗ y_a` have index set E. Choos
 
 This is `Conn.support`, which holds for every proper subset T. Contracting with l gives rank(E) >= rank(T) + dim span(y_S). The two together give rank(E) >= dim X + dim Y - 1. Induction on E supplies the bound for the pieces.
 
-## Remaining, in order
+## Remaining
 
-`Aligned.doublets` shows that each frequency pair has zero or two pure products, so the core has 11, 9, 7 or 5 dense products.
+One case is not yet formalized, so `¬ IsNet 15` is **not** yet proved in Lean:
 
-1. The reciprocal coordinates in explicit form: real nodes and poles, common to both factors, and the corrections coming from the doublets.
-2. The core with three doublets and five dense products (Part IV.D).
-3. The core with one doublet and nine dense products (Part IV.B).
-4. The core with no doublet and eleven dense products (Part IV.A, Sections 8.2 to 8.6).
-5. The core with two doublets and seven dense products (Part IV.C).
-6. `¬ IsNet 15`, which with `isLeast_sixteen` gives the final theorem.
+1. The core with exactly two doublets and seven dense products (Part IV.C). `Core.CC` and `Core.rows` already supply its chart, its rows and its corrections.
+2. `¬ IsNet 15` then follows from `last_case`, and `isLeast_sixteen` gives the final theorem.
 
-By `Param.triple`, for distinct labels the products satisfy `x_k x_l = A x_k x_b + B x_l x_b` with `A` and `B` nonzero. The reciprocals `1/x_l` therefore span a plane. By `Param.diag`, `y_l` is a label constant times a common row times `x_l`.
+Shorter arguments than in the paper proof:
+
+- Three doublets: after projecting out the bias, all identities have degree at most four at five nodes, and the three quadratics have no common zero.
+- No doublets: the combination of the three cleared rows has degree twelve and thirteen forced zeros, which replaces the quotient analysis of Section 8.5.
