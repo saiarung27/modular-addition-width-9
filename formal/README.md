@@ -2,7 +2,9 @@
 
 Lean 4.37.1 with Mathlib v4.37.1. Build with `lake exe cache get` and then `lake build`.
 
-**Status: incomplete.** Lean has checked `15 ≤ H_min(9) ≤ 16`. At width 15 it has also excluded product rank 12 and reduced rank 14 to a single configuration (`IsNet.remaining`). Rank 13 and that last configuration are still excluded only on paper. The files contain no `sorry`, no added axiom and no `native_decide`.
+**Status: incomplete.** Lean has checked `15 ≤ H_min(9) ≤ 16` and all of Parts I, II and III of the exclusion of width 15. Part IV, the dense cores, is still a paper proof. The files contain no `sorry`, no added axiom and no `native_decide`.
+
+The theorem `remaining` in `MaisO62.lean` states exactly what is left. A width-15 network would give eleven independent products with a symmetric third factor and square constraints, in which every product is either nonzero in all entries of all three factors or pure on one common frequency pair.
 
 | File | Content | Paper source |
 |---|---|---|
@@ -19,6 +21,14 @@ Lean 4.37.1 with Mathlib v4.37.1. Build with `lake exe cache get` and then `lake
 | `RankTwelveOut.lean` | `no_twelve`, rank 12 is impossible at width 15 | Part I, Section 3 |
 | `TwoPairs.lean` | exchange of the inputs, and `no_tight_two` | Part I, Section 5 |
 | `Classify.lean` | `Exact.main_of_fourteen` and `IsNet.remaining` | Part I, Section 6 |
+| `Coupled.lean`, `RankThirteenOut.lean` | `no_thirteen`, rank 13 is impossible at width 15 | Part I, Section 7, with a shorter argument when the right factors are pure |
+| `Core.lean` | eleven independent products, the third factor, and Lemma A (`Tri.swap23`) | Part II, Section 1 |
+| `Count.lean` | Lemma B (`Tri.count`) and the support lemma for the core | Part II, Section 1 |
+| `Ann.lean` | diagonals produced away from a support, and the joint component | Part II, Section 1 |
+| `Small.lean` | `Core.out_five`, readout supports have at least five positions | Part II, Section 2 |
+| `Quad.lean`, `Middle.lean` | minimum support four and five are impossible | Part II, Sections 3 and 4 |
+| `Six.lean` | with supports of at least six, omissions are common pure pairs | Part II, Section 5 |
+| `Three.lean` | `Core.no_three` and `Core.omission` | Part III |
 
 ## Proof used for the connected bound
 
@@ -30,10 +40,7 @@ This is `Conn.support`, which holds for every proper subset T. Contracting with 
 
 ## Remaining, in order
 
-`IsNet.remaining` states exactly what is left at width 15: either the product rank is 13 and the full rank is 14, or there is a tight rank-11 component on all six primitive frequencies with no residual (`Main`).
-
-1. Rank 13 (Part I, Section 7).
-2. The symmetric tensor, Lemmas A and B, and the support cases for `Main` (Part II).
-3. The three-position case (Part III).
-4. The dense cores with one, three, zero and two doublets (Part IV).
-5. `¬ IsNet 15`, which with `isLeast_sixteen` gives the final theorem.
+1. Each frequency pair has zero or two pure products, so the core has 11, 9, 7 or 5 dense products.
+2. A common parametrization of the dense products. The planned route has not been formalized. For distinct labels `b, k, l` the off-diagonal rows give `x_k x_l = A x_k x_b + B x_l x_b`. The reciprocals `1/x_l` therefore span a plane, and `y_l = ρ μ_l x_l` with `ρ` depending only on the product and `μ_l` only on the label. This replaces the chart computation of Part IV.A, Section 8.1.
+3. The four cores (Part IV.A to IV.D).
+4. `¬ IsNet 15`, which with `isLeast_sixteen` gives the final theorem.
