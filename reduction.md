@@ -1,6 +1,6 @@
 # A reduction of the width-15 question to two configurations
 
-Working mathematical argument, December 21, 2026. This is a proposed reduction for review. It does **not** settle MAIS-O62. The arguments are on paper. The accompanying program only checks the final finite enumeration.
+Working mathematical argument, December 21, 2026. This is a proposed reduction for review. It does **not** settle MAIS-O62. The arguments are on paper. The accompanying programs check the case enumeration and a polynomial identity.
 
 ## 1. Coordinates and a dimension budget
 
@@ -107,4 +107,150 @@ Suppose $T$ is nonempty. The dimension of the right span on $S$ is $2+q$, where 
 
 On $T$ the coefficient at $h$ is zero, so $x_i^2|_T\in N|_T$. Proportionality to $x_i\bar y_i$ gives $x_i$ proportional to $\bar y_i$ on $T$. The two diagonal rows are therefore proportional on $T$. Including the single off-diagonal direction proves the rank of all product rows on $T$ is at most two. The rows $d_+,d_-$ thus span this restriction and are themselves product-row combinations supported on $T$. It follows that any product relation restricted to $T$ is still a product relation, and the same holds for its restriction to $S$ by subtraction. On $T$ the square row lies in the product rows by the preceding argument. On $S$ it does too, by multiplying the expression for $x_i$ in right factor rows by $x_i$. This proves the claim in all cases.
 
-The only case left by this draft is rank 14 with all three primitive pairs together. No claim about this last case follows from the rank-13 argument.
+The only case left at this point is rank 14 with all three primitive pairs together. No claim about this last case follows from the rank-13 argument.
+
+## 8. The dense rank-14 case
+
+Suppose that in the remaining component all eleven products have **every one of the six primitive coordinates nonzero on both sides**. We derive a contradiction. In this section the label set is $I=\{\pm 1,\pm 2,\pm 4\}$. Every one-input coefficient row belongs to $N$, because the one-input parts vanish on every diagonal combination.
+
+### 8.1. Parametrization
+
+Fix one label $b$. Divide the two factor vectors in each product by their respective $b$ entries. This rescales all product rows by the same invertible diagonal matrix on the eleven positions. Use primes for these normalized rows. Since $x'_b=y'_b=1$, the transformed $N'$ is spanned both by the five $x'_k$ with $k\ne b$ and by the five $y'_k$ with $k\ne b$. The change of basis is diagonal. Indeed, writing $x'_k=\sum A_{kl}y'_l$ and comparing $x'_k x'_s=x'_s x'_k$ modulo $N'$ shows $A_{ks}=A_{sk}=0$ for $k\ne s$ by diagonal independence.
+
+Put $z_k^*=y'_k$ for $k\ne b$. The product of distinct $z_i^*,z_j^*$ lies in their two-dimensional span. To see this first expand in all five rows of $N'$. Multiply by a third $z_l^*$ and compare with $z_i^*(z_j^*z_l^*)$ modulo $N'$. The squares of distinct rows are independent modulo $N'$, forcing the coefficient at $l$ to vanish. Both coefficients in the two-term expansion are nonzero since no row vanishes anywhere and none is constant. Dividing by $z_i^*z_j^*$ shows their reciprocals are nonconstant affine functions of a single parameter. The five associated roots are distinct by independence. The base row corresponds to the pole at infinity.
+
+One may choose the parameter real. Indeed one reciprocal can be taken to be $y_b/y_{-b}$, of unit modulus. A fractional linear map taking the unit circle to the real projective line makes all eleven parameters real. The pole for each label is the unique pole in the ratio of that coordinate to a different one. Hence conjugation interchanges the poles for opposite indices, since the ratios are conjugate at eleven points and have degree one. The parameters are distinct, since coincident parameters would give proportional product columns. The poles are distinct and nonreal. Choose the real chart so that all parameters are finite.
+
+Thus with $t$ ranging over eleven distinct real nodes, one can write
+
+$$
+x_l(t)=\alpha(t)f_l(t),\qquad
+y_l(t)=\beta(t)g_l(t),\qquad
+f_l=\frac{a_l}{t-z_l},\qquad g_l=\frac{b_l}{t-z_l}.
+$$
+
+Here $z_{-l}=\bar z_l$. The constants $a_l,b_l$ are nonzero and can each be chosen conjugate at opposite labels, with real nonzero factors $\alpha,\beta$. This follows by fixing one real sample vector on each side to set the constants. The ratio description then determines the other vectors up to real factors.
+
+### 8.2. The missing order-three frequency
+
+Write $H=\prod_{l\in I}(t-z_l)$ and let $G$ be the monic polynomial with the eleven real nodes as roots. Dividing the rows of $N$ by $\alpha\beta$ gives precisely the evaluations of the functions $Q/H$ for polynomials of degree at most 4. Inclusion follows from the distinct poles of the off-diagonal products, and both spaces have dimension five.
+
+Use $R=\{1,4,7\}$ with subscripts computed modulo 9 and define
+
+$$
+P_x=H\sum_{l\in R} f_l f_{-(l+3)},\qquad
+P_y=H\sum_{l\in R} g_l g_{-(l+3)}.
+$$
+
+These are nonzero polynomials of degree at most four, nonzero at every pole because exactly one summand survives there. The coefficient at frequency $-3$ on each side gives, with $r=\alpha/\beta$,
+
+$$
+rP_x=Q_x,\qquad P_y/r=Q_y
+$$
+
+on the nodes, for degree-at-most-four polynomials $Q_x,Q_y$. In particular $r$ agrees with a rational function $A/B$ wherever $P_x$ is nonzero. To avoid any assumption at common zeros, first take $A=Q_x$, $B=P_x$, **without cancelling factors**. The identity $r B=A$ then holds at every node.
+
+### 8.3. A degree obstruction, allowing common zeros
+
+Consider any polynomials $A,B$ of degree at most four, $B\ne0$, with $r B=A$ at the eleven nodes. Let $g$ count their distinct common real sample zeros. Divide out the corresponding $g$ linear factors, use the remaining $11-g$ samples and call the resulting polynomials $A_0,B_0$, of degrees at most $4-g$. Put $G_0$ equal to the product over the remaining samples. For $k\in I$ define
+
+$$
+D_k=\frac{t-z_k}{a_k}H^2\sum_{u+v=k} f_u f_v,
+$$
+
+where the sum is over ordered pairs of primitive indices. Its degree is at most 11. The frequency-$k$ equation divided by $\alpha\beta$, multiplied by $(t-z_k)H^2/a_k$ and then by $B_0$ shows that
+
+$$
+A_0D_k - B_0H(t-z_k)Q_k/a_k
+$$
+
+has the same value for all $k$ at each remaining sample. Here $\deg Q_k\le4$, and the common value comes from the bias term. Thus each difference is divisible by $G_0$, with quotient of degree at most four.
+
+At a pole $z_l$, $D_k(z_l)$ is zero unless $k=2l$, when it is nonzero. This follows because only the square of $f_l$ can have a double pole there. Evaluating the quotients for all differences at the six poles therefore gives scaled differences of the six coordinate vectors. If $A_0$ vanishes at $h>0$ poles, this span has dimension $6-h$, whereas degree-four polynomials vanishing at those poles have dimension at most $5-h$. This is impossible. Otherwise the dimension is five. In particular if $g=0$ and both original degrees are at most three, the quotient degree would be at most three and the dimension at most four, also impossible.
+
+The same rank argument gives more. On all eleven nodes with the original $A,B$, the quotients for differences span a five-dimensional polynomial space, hence **all** polynomials of degree at most four. The numerator differences are divisible by every common factor of $A,B$, so any such factor not dividing $G$ is impossible. Common factors at sample points require a separate check below.
+
+### 8.4. Removing the sample-zero ambiguity
+
+The equations in Section 8.2 and their coefficient conjugates hold on the nodes, since the nodes and $r$ are real.
+
+We can handle possible sample zeros without assuming genericity. For every pair $A,B$ with $rB=A$ define the polynomial quotients of the *original* differences at all eleven nodes as in Section 8.3. For any two such pairs, the vectors of quotients evaluated at the six poles are the same fixed coordinate differences scaled by $A(z_l)$ times fixed nonzero scalars. In particular **every nonzero pair has $A(z_l)\ne0$ at each pole**, by the rank argument above. The vector space of such pairs over the complex numbers consequently has dimension at most one. Indeed evaluation at one pole gives an injective linear functional. A pair with $B=0$ would also have $A=0$ by the eleven equations.
+
+This proves that $P_x$ and its coefficient conjugate are proportional, and likewise $P_y$ and its conjugate, by applying uniqueness to $(Q_x,P_x)$ and $(P_y,Q_y)$ and their conjugates. Put $u_l=a_l/b_l$. Comparing $P_x$ to its conjugate at each $z_l$, $l\in R$, and dividing by the corresponding comparison for $P_y$, shows $u_{-(l+3)}/u_{-(l-3)}$ is independent of $l$. Hence $u_1,u_4,u_7$ form a geometric progression of ratio a cube root of unity. The three coefficients $u_l u_{-(l+3)}$ are therefore equal. It follows that $P_x$ is proportional to $P_y$. The one-dimensionality now implies that $A$ and $B$ in any solution pair are proportional.
+
+For clarity, common real zeros could still permit sample ratios different from this constant. If $Z$ is the set of exceptional nodes, $Z$ is a subset of the roots of $P_x$, so $|Z|\le4$. For the common ratio $r_0$, all pairs $(r_0 B,B)$ with $B$ vanishing on $Z$ are solutions. Thus uniqueness forces $|Z|=4$. In that case the degree-four polynomial $P_x$ has four distinct real roots among the samples. This special case requires an additional argument.
+
+### 8.5. The four exceptional samples
+
+Define $D^x_k=D_k$ and define $D^y_k$ with $g,b$ replacing $f,a$. Write $U_k=(t-z_k)Q_k/a_k$ and $V_k$ for the analogous polynomial on the right. Both have degree at most five. At the samples the two one-input equations are
+
+$$
+rD^x_k+2(c/\beta)H^2=HU_k,\qquad
+D^y_k+2(c/\beta)H^2=rHV_k.
+$$
+
+For $A=r_0B$ as above, all twelve expressions $A D^x_k-BHU_k$ and $B D^y_k-AHV_k$ thus agree at the samples. Their differences divided by $G$ are polynomials of degree at most four. At the six poles, differences within the first family already give a hyperplane spanned by differences of nonzero multiples of the six distinct coordinate vectors. This hyperplane contains no coordinate vector. A difference between the two families at the same $k$ has at most one nonzero coordinate there, so it must vanish on all six poles. Since $B$ has no root at a pole, $r_0 a_l^2/a_{2l}=b_l^2/b_{2l}$ for every $l$.
+
+In fact $r_0D^x_k=D^y_k$ identically. For $u+v=k$, the product $u_u u_v$ of the ratios from Section 8.4 equals $u_l^2$ with $2l=k$. This follows from the geometric progression on each of the two cosets modulo three. Thus each term of the two polynomials agrees. At the seven ordinary samples $U_k=r_0V_k$, hence this is a polynomial identity. Subtracting the two equations now gives at each exceptional node
+
+$$
+D^x_k=-HV_k,\qquad (r+r_0)D^x_k=-2(c/\beta)H^2.
+$$
+
+The first equality holds even if $r=-r_0$ and $c=0$. We use only that equality. In particular **we do not assume binary patterns**.
+
+Let $G_0$ now be the monic polynomial of the seven ordinary nodes. For any distinct labels $l,j$, the polynomial
+
+$$
+\frac{D^x_{2l}-HV_{2l}-D^x_{2j}+HV_{2j}}{G_0}
+$$
+
+has degree at most four because its numerator vanishes on the ordinary samples. Its values at the six poles imply that it equals
+
+$$
+C_l H/(t-z_l)-C_j H/(t-z_j),\qquad
+C_l=\frac{D^x_{2l}(z_l)}{G_0(z_l)H'(z_l)}.
+$$
+
+Indeed the difference of the two polynomials has degree at most five with six distinct zeros. Comparing the degree-five terms gives a common nonzero value $C_l=C$. At each exceptional sample the first equality above now implies that $D^x_{2l}/H^2$ is affine in $1/(t-z_l)$ with coefficients independent of $l$.
+
+### 8.6. Cubic obstruction
+
+Index the three labels in $R$ by $l_j=1+3j$ for $j=0,1,2$ cyclically. Use the affine functions $F_j=1/f_{l_j}$ and $B_j=1/f_{2l_j}$. All have distinct roots. Write $\sum p_j F_j=0$ with $(p_0,p_1,p_2)=(1,a,b)$ and $ab\ne0$. The proportionality of the two missing-frequency polynomials in Section 8.4 gives
+
+$$
+\sum_j\frac{1}{F_j B_{j-1}}=\lambda\sum_j\frac{1}{F_j B_j},\qquad |\lambda|=1.
+$$
+
+Taking residues at the zeros of $B_j$ gives $B_j=d_j(F_j-\lambda F_{j+1})$. Taking residues at the zeros of $F_j$ gives that $B_j-\lambda B_{j-1}$ is proportional to $F_j$. Comparing coefficients of the other two forms using the unique relation among the $F$'s gives $d_j/d_{j-1}=p_{j+1}/p_{j-1}$. Thus $d_j$ is a common nonzero multiple of $p_jp_{j+1}$.
+
+At the four exceptional samples set
+
+$$
+J_j = D^x_{2l_j}/H^2
+=B_j(1/F_j^2+2/(F_{j+1}F_{j-1})).
+$$
+
+The affine property gives $\sum p_j F_j J_j=0$, since $\sum p_j F_j=0$ and the same relation holds among their slopes. Multiplying by $F_0F_1F_2$ gives a polynomial of degree at most three with four distinct roots. It vanishes identically.
+
+Put $T_j=p_j F_j$ and use $(T_0,T_1,T_2)=(X,Y,-X-Y)$. After removing a nonzero common scalar the identity becomes the vanishing of the binary cubic
+
+$$
+C(X,Y)=\sum_j(p_{j+1}T_j-\lambda p_j T_{j+1})
+(p_j^2 T_{j+1} T_{j-1}+2p_{j+1}p_{j-1}T_j^2).
+$$
+
+This is a polynomial identity in $X,Y$ because the two independent affine functions $T_0,T_1$ give an invertible change of homogeneous coordinates on the projective line. The four scalar expressions $E=(C(1,0)/a,C(0,1), C(-1,1)/b,[XY^2]C)$ must all vanish.
+
+The following multipliers give $M\cdot E=-18(\lambda^3+8)$ by expansion.
+
+$$
+\begin{aligned}
+M_1&=-8(2ab-b^2\lambda^2+6b\lambda-9),\\
+M_2&=2(2ab\lambda^2-18a\lambda-6b^2\lambda+16b-9\lambda^2),\\
+M_3&=-8b(3b+2\lambda^2),\\
+M_4&=16b.
+\end{aligned}
+$$
+
+This contradicts $|\lambda|=1$. The identity has a standalone integer polynomial check in `cubic.py`. The conclusion of Section 8 requires full support on **both** sides.
