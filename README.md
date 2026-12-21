@@ -30,3 +30,5 @@ The verifier operates on integer polynomials modulo Φ₃₆(t) = t¹² − t⁶
 Read [the argument](reduction.md) for a proposed restriction on any hypothetical width-15 solution. Section 7 proposes an exclusion of rank 13. The rank-14 case is still open in this draft. Run `python3 cases.py` to reproduce the small final enumeration. It checks the arithmetic consequences of the lemmas, not the lemmas themselves.
 
 Section 8 proposes a contradiction for the rank-14 case with all primitive frequencies present on both sides of every one of the eleven products. Run `python3 cubic.py` for the final polynomial identity. The proof does not assume that the exceptional samples are binary.
+
+Section 9 treats an alternative layout with two pure neurons per primitive frequency pair and five fully mixed neurons. Other zero patterns still require analysis.

@@ -254,3 +254,60 @@ M_4&=16b.
 $$
 
 This contradicts $|\lambda|=1$. The identity has a standalone integer polynomial check in `cubic.py`. The conclusion of Section 8 requires full support on **both** sides.
+
+## 9. The six pure and five mixed configuration
+
+Consider another special case. In the rank-11 primitive component assume that each of the three frequency pairs has two neurons supported just on that pair in both factors. Assume the remaining five have all three frequency pairs present in both factors. This tests one pattern suggested by the [known modulo-7 construction](https://github.com/Math-for-AI-Safety/MAIS/issues/2). The following argument is specific to modulo 9.
+
+### 9.1. Directions of the mixed neurons
+
+Call the five remaining positions the core. Write $l_i=1+3i$ for $i=0,1,2$ cyclically, and abbreviate the coordinate at $l_i$ by subscript $i$ throughout this section. The restriction of $N$ to the six pure positions has dimension at least three because of the three rows $x_i\bar y_i$ with disjoint nonempty supports there. The subspace $N_0$ of $N$ supported just on the core therefore has dimension at most two. Every cross-pair product row is in $N_0$.
+
+On the core let $U_i$ and $V_i$ be the spans of the left and right coordinate rows of pair $i$, including their conjugates. Multiplying by a nonvanishing row of a different pair shows $\dim(V_j+V_k)\le2$ for distinct $j,k$ and likewise on the left. In fact the sum of the three right spans has dimension at least three. Otherwise some $V_i$ contributes no new dimension to that sum and all its products with the left rows of pair $i$, including the within-pair off-diagonal ones, restrict to elements of $N_0$. Subtracting these restrictions produces three rows supported on just two pure positions, two independent modulo $N$ and one nonzero inside $N$, which is impossible. This reasoning rules out any redundant $V_i$. If the total dimension were at most two and no $V_i$ were redundant, selecting one nonredundant vector from each would already give three independent vectors. The same applies to $U_i$.
+
+It follows that each span is a line, the three lines on each side are independent, and $N_0$ has dimension two. Thus the restrictions to the pure positions have exactly one off-diagonal dimension per pair. The core products of corresponding real directions are independent modulo $N_0$. To see this, on each pair form a nonzero combination of its two diagonal rows and the off-diagonal row vanishing on its two pure positions. It has a nonzero diagonal part and its core restriction is a multiple of that pair's scalar product row. Independence of the six diagonal rows modulo $N$ proves the claim.
+
+Use the normalization of Section 8.1 now on three real coordinates and five core positions. The same changes of basis and reciprocal argument give
+$$
+x_i=\alpha f_i,\quad y_i=\beta g_i,\qquad
+f_i=a_i/(t-z_i),\quad g_i=b_i/(t-z_i),
+$$
+where the three $z_i$ and five sample points are distinct and real, $a_i,b_i$ are nonzero complex constants, and $\alpha,\beta$ are real nonzero row scales at the samples. Here $H=\prod_i(t-z_i)$ and the normalized $N_0$ consists of $Q/H$ with $\deg Q\le1$.
+
+### 9.2. Correction from each pure pair
+
+The phase of $x_i\bar y_i$ is fixed up to sign across the pure and core positions together. Otherwise a combination with its conjugate vanishing on the pure positions would leave a nonzero multiple of the scalar product row for $i$ in $N_0$. The coefficient $x_i^2$ on the pure positions is proportional there to $x_i\bar y_i$, because the square's one-input coefficient at $2l_i$ lies in $N$. Its contribution there comes only from that pair's pure positions except for possible linear terms on the pure positions of the pair containing $2l_i$.
+
+In fact the biases on all pure positions vanish. On a pure pair the coefficient $cx_i$ must be proportional to the same off-diagonal row. The two pure products have distinct projective input directions, since their off-diagonal row has fixed phase and the products are independent. Thus proportionality of $cx_i$ to $x_i\bar y_i$ requires both real biases to vanish.
+
+Subtract the unique multiple of $x_i\bar y_i$ that matches the pure square. Write its normalized core value as $C_i/(t-z_i)^2$. Crucially, $C_i/a_i^2$ is **not real**. If it were real, the phase of $x_i^2$ up to sign would be the same on the core and the pure positions. The common off-diagonal phase then forces $x_i y_i$ to have fixed phase up to sign everywhere, contrary to diagonal independence.
+
+Put $r=\alpha/\beta$ and $d=2c/\beta$ at the samples. The equation at $2l_i=-l_{i-1}$ now reads
+$$
+r(f_i^2+2f_{i+1}f_{i-1}) +d\bar f_{i-1}
+- C_i/(t-z_i)^2 = Q_i/H,\quad \deg Q_i\le1. \tag{1}
+$$
+
+### 9.3. A real root forces incompatible phases
+
+For any given $i$, if $a_i^2$, $a_{i+1}a_{i-1}$ and $\bar a_{i-1}$ are collinear over the reals, projecting (1) perpendicular to that line would put $1/(t-z_i)^2$ in the normalized $N_0$. This is impossible by core independence. We call this the phase contradiction.
+
+First suppose all three pairs of numbers $a_i^2,a_{i+1}a_{i-1}$ are individually collinear. Project (1) perpendicular to $a_i^2$ for each $i$. The bias coefficient is nonzero by the phase contradiction. After dividing it out one gets
+$$
+d=\gamma_i (t-z_{i-1})/(t-z_i)^2+(t-z_{i-1})R_i/H
+$$
+with real $\gamma_i\ne0$ and $\deg R_i\le1$. Multiply by $H^2$ and take differences. These polynomials of degree at most five vanish at the five samples, so they are multiples of a single polynomial. At the three poles their values span dimension two, being differences of nonzero multiples of three distinct coordinate vectors. If $r$ were constant, divide (1) by $\bar f_{i-1}$, multiply by $H^2$ and take differences. The same degree-five argument works because each leading pole value is a nonzero multiple of $r a_i^2-C_i$.
+
+The frequency $-3$ row gives $rP=Q$ at the five samples, with
+$$
+P=H\sum_i f_i\bar f_{i+1},\qquad \deg P,\deg Q\le1.
+$$
+If $P=0$, the three coefficients $a_i\bar a_{i+1}$ are collinear since the three real linear factors $t-z_{i-1}$ have just one real relation up to scale. This is exactly the collinearity of $a_i^2$ with $a_{i+1}a_{i-1}$ for every $i$, already excluded.
+
+Take a real linear projection of $P,Q$ to obtain $rB=A$, with $B$ nonzero of degree at most one. Choose the projection so any root at a pole is a zero of $P$ itself. Work projectively, changing the real affine chart if needed so that the root $s$ of the linear form $B$ is finite. Equivalently all polynomial identities after clearing denominators below can be homogenized. Project (1) perpendicular to $\bar a_{i-1}$ and clear denominators by multiplying by $BH^2$ and replacing $rB$ by $A$. These are degree-at-most-five polynomials, so the five samples alone do not automatically give polynomial identities. At the other two poles $z_j$, $j\ne i$, every term also vanishes since the remaining functions have at most a simple pole there. Thus the projected equations are identities.
+
+If $s=z_i$, then $P(z_i)=0$ makes $a_i^2$ parallel to $a_{i+1}a_{i-1}$ by comparing the two surviving terms. Also $A(z_i)$ cannot vanish. Otherwise $r$ is constant on all five samples. Evaluating the projected identity at $z_i$ makes $a_i^2$ parallel to $\bar a_{i-1}$, giving the phase contradiction.
+
+If $s$ is not a pole and $A(s)\ne0$, the projected identities show $f_i(s)^2+2f_{i+1}(s)f_{i-1}(s)$ is parallel to $\bar f_{i-1}(s)$ for every $i$. If instead $A(s)=0$, then $s$ must be one exceptional sample with ratio different from the common ratio on the other four. Cancel the common linear factor in the polynomial identities. Comparing that constant-ratio identity to the actual projected equation at $s$ gives the same parallelism.
+
+Set $w_i=\operatorname{Im}(f_{i-1}(s)f_i(s)^2)$. The parallelism yields $w_i+2w_{i-1}=0$ for all three indices, hence all three vanish. Consequently $a_i^2$ is parallel to $\bar a_{i-1}$ for each $i$, and $a_{i+1}a_{i-1}$ is also parallel to $\bar a_{i-1}$ by the equation for $w_{i-1}$. This is the phase contradiction. It excludes the stated configuration.
