@@ -29,6 +29,7 @@ The theorem `remaining` in `MaisO62.lean` states exactly what is left. A width-1
 | `Quad.lean`, `Middle.lean` | minimum support four and five are impossible | Part II, Sections 3 and 4 |
 | `Six.lean` | with supports of at least six, omissions are common pure pairs | Part II, Section 5 |
 | `Three.lean` | `Core.no_three` and `Core.omission` | Part III |
+| `Dense.lean` | `Aligned.doublets`, pure products come in doublets, and `Param.diag`, `Param.triple`, an abstract common parametrization | Part II, Section 5 and Part IV.A, Section 8.1 |
 
 ## Proof used for the connected bound
 
@@ -40,7 +41,13 @@ This is `Conn.support`, which holds for every proper subset T. Contracting with 
 
 ## Remaining, in order
 
-1. Each frequency pair has zero or two pure products, so the core has 11, 9, 7 or 5 dense products.
-2. A common parametrization of the dense products. The planned route has not been formalized. For distinct labels `b, k, l` the off-diagonal rows give `x_k x_l = A x_k x_b + B x_l x_b`. The reciprocals `1/x_l` therefore span a plane, and `y_l = ρ μ_l x_l` with `ρ` depending only on the product and `μ_l` only on the label. This replaces the chart computation of Part IV.A, Section 8.1.
-3. The four cores (Part IV.A to IV.D).
-4. `¬ IsNet 15`, which with `isLeast_sixteen` gives the final theorem.
+`Aligned.doublets` shows that each frequency pair has zero or two pure products, so the core has 11, 9, 7 or 5 dense products.
+
+1. Apply `Param` to the core. The labels are both signs for a pair without a doublet and one sign for a pair with a doublet. This needs three facts: on the dense products the two coordinates of a doublet pair are proportional, the rows supported on the dense products have dimension at most `5 - g` for `g` doublets, and the grouped diagonal rows are independent.
+2. The core with three doublets and five dense products (Part IV.D).
+3. The core with one doublet and nine dense products (Part IV.B).
+4. The core with no doublet and eleven dense products (Part IV.A, Sections 8.2 to 8.6).
+5. The core with two doublets and seven dense products (Part IV.C).
+6. `¬ IsNet 15`, which with `isLeast_sixteen` gives the final theorem.
+
+By `Param.triple`, for distinct labels the products satisfy `x_k x_l = A x_k x_b + B x_l x_b` with `A` and `B` nonzero. The reciprocals `1/x_l` therefore span a plane. By `Param.diag`, `y_l` is a label constant times a common row times `x_l`.
