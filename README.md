@@ -24,3 +24,7 @@ The squares of cos A + cos B and sin A − sin B sum to 2 + 2 cos(A+B). The squa
 The other four units together supply one third of the indicator of equality modulo 3. Fourier inversion gives the exact indicator modulo 9.
 
 The verifier operates on integer polynomials modulo Φ₃₆(t) = t¹² − t⁶ + 1. The choice t = exp(2πi/36) gives i = t⁹ and exp(2πi/9) = t⁴. The sixfold input and eighteenfold output scaling clears denominators. No floating-point tolerance is used. The deletion tests check corruption of these fixed weights only. They say nothing about retrained width-15 networks.
+
+## Proposed reduction
+
+Read [the argument](reduction.md) for a proposed restriction on any hypothetical width-15 solution. The remaining rank-13 and rank-14 cases are open in this draft. Run `python3 cases.py` to reproduce the small final enumeration. It checks the arithmetic consequences of the lemmas, not the lemmas themselves.
