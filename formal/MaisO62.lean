@@ -1,12 +1,12 @@
 import MaisO62.Upper
-import MaisO62.RankTwelve
+import MaisO62.Fifteen
 
-/-! Checked bounds. The exclusion of widths thirteen to fifteen is not formalized yet. -/
+/-! Checked bounds. The exclusion of width fifteen is not formalized yet. -/
 
 namespace MaisO62
 
-theorem width_bracket : IsNet 16 ∧ ∀ H, IsNet H → 13 ≤ H :=
-  ⟨net_sixteen, fun _ h => h.thirteen_le⟩
+theorem width_bracket : IsNet 16 ∧ ∀ H, IsNet H → 15 ≤ H :=
+  ⟨net_sixteen, fun _ h => h.fifteen_le⟩
 
 end MaisO62
 
