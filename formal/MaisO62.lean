@@ -1,5 +1,5 @@
 import MaisO62.Upper
-import MaisO62.Dense
+import MaisO62.Apply
 
 /-! Checked results. The exclusion of width fifteen is not complete yet. -/
 
@@ -32,4 +32,5 @@ end MaisO62
 #print axioms MaisO62.remaining
 #print axioms MaisO62.Aligned.doublets
 #print axioms MaisO62.Param.triple
+#print axioms MaisO62.Aligned.param
 #print axioms MaisO62.isLeast_sixteen

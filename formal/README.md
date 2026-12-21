@@ -30,6 +30,7 @@ The theorem `remaining` in `MaisO62.lean` states exactly what is left. A width-1
 | `Six.lean` | with supports of at least six, omissions are common pure pairs | Part II, Section 5 |
 | `Three.lean` | `Core.no_three` and `Core.omission` | Part III |
 | `Dense.lean` | `Aligned.doublets`, pure products come in doublets, and `Param.diag`, `Param.triple`, an abstract common parametrization | Part II, Section 5 and Part IV.A, Section 8.1 |
+| `Apply.lean` | `Aligned.param`: the parametrization holds for every core, whatever the number of doublets | Part IV, the reductions at the start of A to D |
 
 ## Proof used for the connected bound
 
@@ -43,7 +44,7 @@ This is `Conn.support`, which holds for every proper subset T. Contracting with 
 
 `Aligned.doublets` shows that each frequency pair has zero or two pure products, so the core has 11, 9, 7 or 5 dense products.
 
-1. Apply `Param` to the core. The labels are both signs for a pair without a doublet and one sign for a pair with a doublet. This needs three facts: on the dense products the two coordinates of a doublet pair are proportional, the rows supported on the dense products have dimension at most `5 - g` for `g` doublets, and the grouped diagonal rows are independent.
+1. The reciprocal coordinates in explicit form: real nodes and poles, common to both factors, and the corrections coming from the doublets.
 2. The core with three doublets and five dense products (Part IV.D).
 3. The core with one doublet and nine dense products (Part IV.B).
 4. The core with no doublet and eleven dense products (Part IV.A, Sections 8.2 to 8.6).
