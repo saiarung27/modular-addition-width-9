@@ -367,15 +367,15 @@ lemma Block.yn (R : Reduced H x y) (b : Block x y i B) {j : Fin H} (hj : j ∈ B
     y j (-i) ≠ 0 := by rw [R.y_neg]; simpa using b.yi j hj
 
 /-- A block has a residual that is nonzero at `2 i` in the first input. -/
-lemma Block.exX (E : Exact H x y c) (b : Block x y i B) (hi : 3 * i ≠ 0) :
-    ∃ l, At x y c i l ∧ l.1 (2 * i) ≠ 0 := by
+lemma Block.exX' (E : Exact H x y c) (b : Block x y i B) (hi : 3 * i ≠ 0) :
+    ∃ j ∈ B, ∃ j' ∈ B, (part x y c B (pt x y i j j')).1 (2 * i) ≠ 0 := by
   obtain ⟨i0, ine, -, -, -, -, -⟩ := freq_facts i hi
   by_contra hcon
   push Not at hcon
   have key : ∀ j ∈ B, ∀ j' ∈ B, (x j' i * y j' (-i)) * x j i ^ 2
       - (x j i * y j (-i)) * x j' i ^ 2 = 0 := by
     intro j hj j' hj'
-    have := hcon _ (b.at_pt E i0 ine hj hj')
+    have := hcon j hj j' hj'
     rwa [(b.vals hi _).1, sum_pt hj hj' fun a => x a i ^ 2] at this
   rcases B.eq_empty_or_nonempty with rfl | ⟨j0, h0⟩
   · exact b.indep ⟨0, by simp⟩
@@ -388,15 +388,15 @@ lemma Block.exX (E : Exact H x y c) (b : Block x y i B) (hi : 3 * i ≠ 0) :
   linear_combination key j hj j0 h0
 
 /-- The same for the second input. -/
-lemma Block.exY (E : Exact H x y c) (b : Block x y i B) (hi : 3 * i ≠ 0) :
-    ∃ l, At x y c i l ∧ l.2 (2 * -i) ≠ 0 := by
+lemma Block.exY' (E : Exact H x y c) (b : Block x y i B) (hi : 3 * i ≠ 0) :
+    ∃ j ∈ B, ∃ j' ∈ B, (part x y c B (pt x y i j j')).2 (2 * -i) ≠ 0 := by
   obtain ⟨i0, ine, -, -, -, -, -⟩ := freq_facts i hi
   by_contra hcon
   push Not at hcon
   have key : ∀ j ∈ B, ∀ j' ∈ B, (x j' i * y j' (-i)) * y j (-i) ^ 2
       - (x j i * y j (-i)) * y j' (-i) ^ 2 = 0 := by
     intro j hj j' hj'
-    have := hcon _ (b.at_pt E i0 ine hj hj')
+    have := hcon j hj j' hj'
     rwa [(b.vals hi _).2.2, sum_pt hj hj' fun a => y a (-i) ^ 2] at this
   rcases B.eq_empty_or_nonempty with rfl | ⟨j0, h0⟩
   · exact b.indep ⟨0, by simp⟩
@@ -407,6 +407,18 @@ lemma Block.exY (E : Exact H x y c) (b : Block x y i B) (hi : 3 * i ≠ 0) :
   field_simp
   apply mul_left_cancel₀ (mul_ne_zero y0 yj)
   linear_combination -key j hj j0 h0
+
+lemma Block.exX (E : Exact H x y c) (b : Block x y i B) (hi : 3 * i ≠ 0) :
+    ∃ l, At x y c i l ∧ l.1 (2 * i) ≠ 0 := by
+  obtain ⟨i0, ine, -, -, -, -, -⟩ := freq_facts i hi
+  obtain ⟨j, hj, j', hj', h⟩ := b.exX' E hi
+  exact ⟨_, b.at_pt E i0 ine hj hj', h⟩
+
+lemma Block.exY (E : Exact H x y c) (b : Block x y i B) (hi : 3 * i ≠ 0) :
+    ∃ l, At x y c i l ∧ l.2 (2 * -i) ≠ 0 := by
+  obtain ⟨i0, ine, -, -, -, -, -⟩ := freq_facts i hi
+  obtain ⟨j, hj, j', hj', h⟩ := b.exY' E hi
+  exact ⟨_, b.at_pt E i0 ine hj hj', h⟩
 
 /-- If residuals at `i` lie on one line with the right nonzero entries, relations inside the
 block have no one-input part. -/
