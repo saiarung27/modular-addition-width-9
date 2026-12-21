@@ -43,7 +43,7 @@ Here p is nonreal and h is nonzero. This normalization follows by dividing every
 
     P(t) = (t−p)(t−bar(p)) [ x + t + K t y ] / t.
 
-This follows by substitution into the three-term sum and clearing the original four distinct factors, including the pole at infinity. In particular P(0) ≠ 0. The conjugate polynomial is proportional to P. The expressions W_{l_1} and W_{l_2} in the new envelope are, up to nonzero scalars,
+This follows by substitution into the three-term sum and clearing the original four distinct factors, including the pole at infinity. In particular P(0) ≠ 0. This is where the initial exchange of X and Y is used, and it is needed: the case M = 1 of Section 4 fails without it. The conjugate polynomial is proportional to P. The expressions W_{l_1} and W_{l_2} in the new envelope are, up to nonzero scalars,
 
     F = M x(1+2t x) − y(1+2t y),
     J = V(t²+2x/K) − (t²+2K y).
@@ -69,7 +69,7 @@ Substitute in F,J. The following polynomials must share the quadratic P, with mu
     f = 2(K² V−1)t^4 + 5K(1−V)t³ + 3(V−K²)t² + K(V−1)t + K²−V
     g = (1−V)t³ + 3(V−1)t + 2K(1−M).
 
-If V=1, g forces M=1, contrary to K²≠1. If M=1, the two roots would be ±sqrt(3) by g and P(0)≠0. They cannot both satisfy f, since at either root f/[K(K²−1)t] equals −14+6(K+1/K)t.
+If V=1, g forces M=1, contrary to K²≠1. If M=1, then g = (1−V)t(t²−3), whose roots are 0 and ±sqrt(3). Since P(0)≠0, the two roots of P would be ±sqrt(3). They cannot both satisfy f, since at either root f/[K(K²−1)t] equals −14+6(K+1/K)t. The condition P(0)≠0 cannot be dropped here. With M=1 the constant coefficient of f vanishes as well, so f and g share the factor t, and when 6(K+1/K)sqrt(3) = ±14 they share the quadratic t(t∓sqrt(3)).
 
 For the other cases put U=K², n=V²−2V+4, d=4V²−2V+1. The constant coefficient of the first subresultant of f and g is
 
@@ -92,5 +92,7 @@ Suppose V=M≠1. At any root away from ±1 the regular elimination applies and g
 There is no common root there. The two equations for x,y are incompatible at t=−1. Thus P has a double root at t=1. The identity (1−t²)x=t(t−1) modulo P gives x(1)=−1/2 by differentiation, so h=(p−1)/2. The same holds for y with conjugate constants. Direct differentiation now gives
 
     F'(1) + J'(1)/2 = 3(V−1)/2.
+
+This identity holds with p and bar(p) treated as independent quantities. It does not need bar(p) = 1/p. That relation does hold here, since a double root of P at t = 1 makes its constant and leading coefficients equal, but it is not used. The script checks both versions.
 
 Both derivatives must be zero because the root is double. This final contradiction would exclude the seven-node case under the hypotheses above.

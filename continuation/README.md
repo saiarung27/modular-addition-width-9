@@ -1,6 +1,6 @@
 # Candidate proof for the minimum width at modulus nine
 
-The proposed answer is **16**. This is a private paper proof for adversarial review. It has not been independently accepted or verified in a proof assistant. A later note in this directory supersedes the open-case status in the earlier handoff. The public [problem](https://github.com/Math-for-AI-Safety/MAIS/blob/main/open-problems/MAIS-O62.md) and [bracket](https://github.com/Math-for-AI-Safety/MAIS/issues/94) remain the starting references. No priority claim or submission is made.
+The proposed answer is **16**. This is a private paper proof for adversarial review. An internal [audit](audit.md), which is not a human peer review, found no invalid step. It has not been accepted by a human expert or verified in a proof assistant. The full argument in one file is [complete-proof.txt](complete-proof.txt). A later note in this directory supersedes the open-case status in the earlier handoff. The public [problem](https://github.com/Math-for-AI-Safety/MAIS/blob/main/open-problems/MAIS-O62.md) and [bracket](https://github.com/Math-for-AI-Safety/MAIS/issues/94) remain the starting references. No priority claim or submission is made.
 
 ## Proof map
 
