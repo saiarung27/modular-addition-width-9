@@ -2,7 +2,7 @@
 
 Only integer arithmetic is needed. We use 6 times the hidden lookup entries
 and 18 times the readout entries in Z[t]/(t^12-t^6+1), t = exp(2*pi*i/36).
-Sources and the trigonometric derivation are in README.md.
+Sources and the trigonometric derivation are in the paper, Section 2.
 """
 from itertools import product
 from functools import lru_cache
