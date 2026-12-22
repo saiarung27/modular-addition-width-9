@@ -1,5 +1,6 @@
 name = "MaisO62"
 defaultTargets = ["MaisO62"]
+allowNonModules = true
 
 [[require]]
 name = "mathlib"
