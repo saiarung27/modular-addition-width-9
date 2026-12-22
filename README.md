@@ -46,6 +46,12 @@ The scripts check the construction and the displayed identities. They do not pro
 
 The theorem is machine-checked. The written paper has not been refereed.
 
+## Contributors
+
+- **Sai Arun Gunuganti** ([@saiarung27](https://github.com/saiarung27)), author
+- **GPT-6.3 Astra** (OpenAI) started the work and produced the first version of the proof
+- **Claude Opus 5.6** (Anthropic) checked and revised the proof, wrote the Lean formalization and drafted the paper
+
 ## Earlier work
 
 The bounds 15 and 16 for p = 9 were reported in [MAIS issue 94](https://github.com/Math-for-AI-Safety/MAIS/issues/94). Results for p = 3, 5 and 7 are in [MAIS issue 2](https://github.com/Math-for-AI-Safety/MAIS/issues/2). The paper gives full references.
