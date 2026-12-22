@@ -1,14 +1,13 @@
-import MaisO62.Upper
-import MaisO62.Last
+import MaisO62.Final
 
-/-! Checked results. The exclusion of width fifteen is not complete yet. -/
+/-! Checked results. The main theorem is `MaisO62.min_width`. -/
 
 namespace MaisO62
 
 theorem width_bracket : IsNet 16 ∧ ∀ H, IsNet H → 15 ≤ H :=
   ⟨net_sixteen, fun _ h => h.fifteen_le⟩
 
-/-- What a network of width fifteen would have to look like. In each of its eleven core
+/-- An intermediate step: what a network of width fifteen would have to look like. In each of its eleven core
 products either all entries are nonzero or all three factors live on one common pair. -/
 theorem remaining (h : IsNet 15) : ∃ X Y Z c, Core X Y Z c ∧
     ∀ t : Fin 11, (∀ i ∈ six, X t i ≠ 0 ∧ Y t i ≠ 0 ∧ Z t i ≠ 0) ∨
@@ -38,3 +37,7 @@ end MaisO62
 #print axioms MaisO62.Core.not_zero
 #print axioms MaisO62.last_case
 #print axioms MaisO62.isLeast_sixteen
+#print axioms MaisO62.Core.not_two
+#print axioms MaisO62.not_isNet_fifteen
+#print axioms MaisO62.min_width
+#print axioms MaisO62.min_width_explicit

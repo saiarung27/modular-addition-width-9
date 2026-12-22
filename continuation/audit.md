@@ -93,3 +93,11 @@ A structured search for the six-pure plus five-mixed layout failed its own contr
 1. A human expert reads it, or Lean verifies it. An internal check is weak evidence by itself.
 2. Suggested Lean order: Lovitz-Petrov Theorem 6 for two factors; support lemma, proved once in rectangular form; Part I; Lemmas A and B; Part III; Part II Sections 2 to 5; then the cores g = 1, 3, 0, 2.
 3. Repeat the literature check on the day of any release.
+
+## Addendum, 21 December 2026: Lean verification
+
+The statement is now proved in Lean (`formal/`, theorem `MaisO62.min_width`). This replaces the recommendation above to verify it in a proof assistant. Notes for a reader of the earlier sections:
+
+- The Lean proof does not use the theorem of Lovitz and Petrov. It proves the two-factor bound directly (`Conn.bound`).
+- The Lean proof follows the paper proof through Part III. In Part IV it uses shorter arguments for zero, two and three doublets, so it does not check the longer paper calculations for those cases line by line.
+- A human expert has still not read the proof, and the literature check must be repeated on the day of any release.

@@ -2,9 +2,15 @@
 
 Lean 4.37.1 with Mathlib v4.37.1. Build with `lake exe cache get` and then `lake build`.
 
-**Status: incomplete.** Lean has checked `15 ≤ H_min(9) ≤ 16` and all of Parts I, II and III of the exclusion of width 15. Part IV, the dense cores, is still a paper proof. The files contain no `sorry`, no added axiom and no `native_decide`.
+**Status: complete.** The main theorem is `MaisO62.min_width : IsLeast {H | IsNet H} 16` in `Final.lean`. `min_width_explicit` states it with every definition written out: real tables `u`, `v`, `w` with 16 units compute the exact one-hot table of addition modulo 9, and no smaller number of units does. There is no separate output bias. A constant counts as a unit.
 
-The theorem `remaining` in `MaisO62.lean` states exactly what is left. A width-15 network would give eleven independent products with a symmetric third factor and square constraints, in which every product is either nonzero in all entries of all three factors or pure on one common frequency pair.
+The files contain no `sorry`, no added axiom and no `native_decide`. The theorem depends on `propext`, `Classical.choice` and `Quot.sound` only. Checks run on 21 December 2026:
+
+- `lake build` from an empty build directory.
+- `leanchecker` on all project modules, which replays their declarations through Lean's kernel.
+- `nanoda_bin` 0.4.31, an independent type checker written in Rust, on an export of `min_width`, `min_width_explicit` and everything they depend on, including the Mathlib parts. It accepted 65,802 declarations with only the three axioms above permitted.
+
+These checks show that the formal statement is a theorem. Whether the formal statement matches the intended question is for a reader to judge from `Statement.lean`, which is short.
 
 | File | Content | Paper source |
 |---|---|---|
@@ -36,6 +42,8 @@ The theorem `remaining` in `MaisO62.lean` states exactly what is left. A width-1
 | `CoreNine.lean` | `Core.not_one`: no core has exactly one doublet | Part IV.B |
 | `Eleven.lean`, `CoreEleven.lean` | `Core.not_zero`: every core has a doublet | Part IV.A, by a shorter argument |
 | `Last.lean` | `last_case`: a width-15 network would give a core with exactly two doublets | |
+| `CoreSeven.lean` | `Core.not_two`: no core has exactly two doublets, and `not_isNet_fifteen` | Part IV.C, by a shorter argument |
+| `Final.lean` | `min_width` and `min_width_explicit` | Final theorem |
 
 ## Proof used for the connected bound
 
@@ -45,14 +53,8 @@ Let a connected family of nonzero products `x_a ⊗ y_a` have index set E. Choos
 
 This is `Conn.support`, which holds for every proper subset T. Contracting with l gives rank(E) >= rank(T) + dim span(y_S). The two together give rank(E) >= dim X + dim Y - 1. Induction on E supplies the bound for the pieces.
 
-## Remaining
-
-One case is not yet formalized, so `¬ IsNet 15` is **not** yet proved in Lean:
-
-1. The core with exactly two doublets and seven dense products (Part IV.C). `Core.CC` and `Core.rows` already supply its chart, its rows and its corrections.
-2. `¬ IsNet 15` then follows from `last_case`, and `isLeast_sixteen` gives the final theorem.
-
-Shorter arguments than in the paper proof:
+## Where the formal proof is shorter than the paper proof
 
 - Three doublets: after projecting out the bias, all identities have degree at most four at five nodes, and the three quadratics have no common zero.
 - No doublets: the combination of the three cleared rows has degree twelve and thirteen forced zeros, which replaces the quotient analysis of Section 8.5.
+- Two doublets: a degree-six polynomial with seven zeros replaces the whole elimination of Part IV.C. See [the written argument](../continuation/two-doublets-short.md).
