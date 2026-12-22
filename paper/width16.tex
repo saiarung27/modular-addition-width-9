@@ -1,0 +1,541 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\im}{Im}
+\newcommand{\C}{\mathbb C}\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cj}[1]{\overline{#1}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\case}[1]{\medskip\noindent\emph{#1}}
+\title{The minimum width of an exact quadratic network\\ for addition modulo nine}
+\author{Sai Arun Gunuganti}
+\date{Private draft, 21 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+How many quadratic hidden units does a two-layer network need in order to compute addition modulo $p$ exactly? For $p=9$ it was known that $16$ units suffice and that $14$ do not. We show that $15$ is impossible, so the minimum is $16$. The proof passes to Fourier coordinates, reduces a hypothetical network of width $15$ to a configuration of eleven rank-one matrices, and rules out that configuration by counting zeros of polynomials. The theorem, including the upper bound, has been checked in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+Networks with one hidden layer and quadratic activation are a standard small model for modular addition. Gromov \cite{Gromov} wrote down explicit weights for them, and Morwani et al.\ \cite{Morwani} showed that margin maximization leads such networks to Fourier features. Here we ask a more basic question about the same architecture: how wide must it be to get the answer exactly right?
+
+Let $u_j,v_j,w_j\colon \Z/p\to\R$ for $1\le j\le H$. These tables form an \emph{exact network of width $H$} if
+\begin{equation}\label{net}
+\sum_{j=1}^{H} w_j(c)\,\bigl(u_j(a)+v_j(b)\bigr)^2=\one[a+b\equiv c \bmod p]\qquad\text{for all }a,b,c\in\Z/p .
+\end{equation}
+There is no output bias. A constant can be produced by a unit with $u_j+v_j$ constant, and that unit counts. Write $H_{\min}(p)$ for the smallest possible $H$. Determining $H_{\min}(p)$ is problem MAIS-O62 in an open problem list \cite{MAIS}.
+
+\begin{theorem}\label{main}
+$H_{\min}(9)=16$.
+\end{theorem}
+
+\paragraph{What was known.} Shi proved $H_{\min}(p)\ge(3p-1)/2$ for odd $p\geq 3$ and $H_{\min}(3)=4$, and Owen, in the same discussion, reported $H_{\min}(5)=8$ and $H_{\min}(7)=12$ and asked whether $H_{\min}(p)=2p-2$ in general \cite{Issue2}. The later report \cite{Issue94} proves $H_{\min}(p)\ge(3p+3)/2$ for odd $p\ge7$. For $p=9$ this gives $15$, and together with a network of width $16$ it leaves $H_{\min}(9)\in\{15,16\}$. Numerical searches at width $15$ described there found no exact solution, and the authors are clear that this proves nothing. We reprove the lower bound of $15$ along the way, since our argument needs the structure behind it.
+
+\paragraph{How the proof goes.} Take a network of width $15$ and expand each square in characters of $\Z/9$. The part depending on both inputs is a rank-one matrix. These matrices must span the eight diagonal units, and a dimension count leaves almost no room. What survives is a block of eleven independent rank-one matrices carrying the frequencies prime to $3$ (Section~\ref{reduction}). In that block each product turns out to be either supported on a single pair of opposite frequencies or nonzero in every coordinate. The first kind comes in twos, so there are $11$, $9$, $7$ or $5$ products of the second kind (Section~\ref{core}). Those have a common parametrization by rational functions of one real variable (Section~\ref{chart}), and in each of the four cases we write down a polynomial with more zeros than its degree allows (Section~\ref{cases}).
+
+The names in typewriter font refer to the formal proof, which is described in Section~\ref{formal}. The proofs below are complete and do not depend on it.
+
+\section{A network of width sixteen}\label{upper}
+
+The upper bound is not new \cite{Issue94}. For $k\in\{1,2,4\}$ put $A=2\pi ka/9$, $B=2\pi kb/9$, $C=2\pi kc/9$. Then
+\begin{align*}
+(\cos A+\cos B)^2+(\sin A-\sin B)^2&=2+2\cos(A+B),\\
+(\cos A+\sin B)^2+(\sin A+\cos B)^2&=2+2\sin(A+B).
+\end{align*}
+Weighting the first pair of squares by $\tfrac19\cos C$ and the second by $\tfrac19\sin C$ gives $\tfrac29\cos(A+B-C)$ plus a function of $c$ alone. This uses twelve units. Three more, for $j=0,1,2$, have
+\[
+u(a)=\one[a\equiv j]-\tfrac13,\quad v(b)=\one[b\equiv j]-\tfrac12,\quad w(c)=\begin{cases}\tfrac13&c\equiv 2j\\-\tfrac16&\text{otherwise}\end{cases}\pmod 3,
+\]
+and one checks that together they give $\tfrac13\one[a+b\equiv c\bmod 3]-\tfrac19$. One constant unit removes all the terms depending on $c$ alone. Since
+\[
+\one[a+b\equiv c\bmod 9]=\tfrac13\one[a+b\equiv c\bmod 3]+\tfrac29\sum_{k=1,2,4}\cos\frac{2\pi k(a+b-c)}{9},
+\]
+the sixteen units form an exact network (\lean{net\_sixteen}).
+
+\section{From width fifteen to eleven products}\label{reduction}
+
+Suppose \eqref{net} holds with $H=15$. Padding with zero units shows that excluding this width excludes every smaller one.
+
+\subsection{Fourier coordinates}
+Write $u_j(a)+v_j(b)=c_j+\xi_j(a)+\eta_j(b)$ with $c_j$ real and $\xi_j,\eta_j$ of mean zero, and let $X_j,Y_j\in\C^{\Z/9\setminus0}$ be the vectors of Fourier coefficients of $\xi_j,\eta_j$. The tables are real, so entries at opposite frequencies are conjugate. We call vectors with this property, and matrices with the corresponding property, \emph{real}. A nonzero real matrix that is diagonal has a nonzero entry at some $k$ and hence also at $-k$, so its rank is at least two. In particular \emph{a nonzero real product $X\otimes Y$ is never diagonal}. We use this often.
+
+The square of unit $j$ has a part depending on both inputs, which is $2X_j\otimes Y_j$ in Fourier coordinates, a part depending on one input, and a constant. We write $x_k$ for the row $(X_j(k))_j$ and multiply rows entry by entry. After division by $2$ of the first part only, the one-input part at frequency $k\ne0$ is
+\begin{equation}\label{q}
+q^X(k)=\sum_{r+s=k}x_rx_s+2c\,x_k
+\end{equation}
+on the first input, and $q^Y(k)$, defined in the same way, on the second.
+
+Taking Fourier coefficients of \eqref{net} in $c$ shows that the squares span the constants and, for each $k\ne0$, the function $e^{2\pi ik(a+b)/9}$. So each diagonal unit $E_k=e_k\otimes e_k$ is a combination of the products $X_j\otimes Y_j$ whose one-input part vanishes. Let $r$ be the rank of the products, and let $L$ be the space of one-input parts of the combinations whose product part is zero. Counting dimensions, with one dimension taken by the constants,
+\begin{equation}\label{budget}
+r+\dim L\le 14 .
+\end{equation}
+If any combination of units has a diagonal product part, subtracting the exact representation of that diagonal shows that its one-input part lies in $L$.
+
+\subsection{Connected families}
+A finite family of vectors is \emph{connected} if it cannot be split into two nonempty parts whose spans meet only in $0$. Every family splits into connected parts whose ranks add. The next lemma contains the two-factor case of a theorem of Lovitz and Petrov \cite[Theorem~6]{LP}. We prove it because the inequality \eqref{supp} is used again.
+
+\begin{lemma}[\lean{Conn.support}, \lean{Conn.bound}]\label{conn}
+Let $(x_e\otimes y_e)_{e\in E}$ be a connected family of nonzero products over an infinite field. For $T\subseteq E$ write $\rank T$ for the dimension of the span of the products in $T$, and $x_T$, $y_T$ for the spans of the factors. If $T$ is a proper subset of $E$ and $S=E\setminus T$, then
+\begin{equation}\label{supp}
+\rank T+\dim y_S\ \ge\ \dim x_T+\dim y_E .
+\end{equation}
+Moreover $\rank E\ge\dim x_E+\dim y_E-1$.
+\end{lemma}
+\begin{proof}
+We use induction on $|E|$, so the last claim is available for connected families inside $T$. Split $T$ into connected parts $T_1,\dots,T_n$ and put $a_i=\dim x_{T_i}$, $b_i=\dim y_{T_i}$, $\varepsilon=\sum a_i-\dim x_T$. By induction $\rank T\ge\sum(a_i+b_i-1)=\dim x_T+\varepsilon+\sum b_i-n$.
+
+As $E$ is connected, for each $i$ some linear relation on $E$ has a nonzero partial sum over $T_i$. Over an infinite field one relation does this for all $i$ at once. Call its partial sums $M_i$. Then $\sum M_i$ is minus the partial sum over $S$, so its right factor lies in $y_S$. Contracting each $M_i$ on the left with its own functional on $x_{T_i}$ gives a linear map to $\bigoplus y_{T_i}$ of rank at least $n$. The families of functionals that come from a single functional on $x_T$ form a subspace of codimension $\varepsilon$, so on these the rank is at least $n-\varepsilon$, and their images lie in the kernel of $\bigoplus y_{T_i}\to y_E/y_S$. This map is onto. Hence $\sum b_i-(\dim y_E-\dim y_S)\ge n-\varepsilon$, and adding the two inequalities gives \eqref{supp}.
+
+For the last claim choose a nonzero functional $\ell$ on $x_E$ such that the $x_e$ with $\ell(x_e)=0$ span a space of dimension $\dim x_E-1$. Let $T$ be the set of these $e$. Contracting with $\ell$ kills the products in $T$ and maps the span of $E$ onto $y_S$, so $\rank E\ge\rank T+\dim y_S$. Now apply \eqref{supp}.
+\end{proof}
+
+We need the case of equality in the following form. Let $J$ be a set of $m$ frequencies closed under negation, and let $V\supseteq\C^J$ be a space of dimension $n$. Consider products $X_t\otimes Y_t$, $t\in\Omega$, with $X_t\in\C^J$ and $Y_t\in V$. An \emph{off-diagonal row} on $\Omega$ is a row $t\mapsto\beta(X_t,Y_t)$ where $\beta$ is a bilinear form on $\C^J\times V$ with $\beta(e_l,e_l)=0$ for all $l\in J$. For instance $x_k\,\varphi(y)$ is off-diagonal if $\varphi$ is a functional on $V$ with $\varphi(e_k)=0$. Let $N_\Omega$ be the space of these rows.
+
+\begin{lemma}\label{tight}
+Suppose that the nonzero products $X_t\otimes Y_t$ $(t\in\Omega)$ and the units $E_l$ $(l\in J)$ form a connected family with right span $V$ and rank $m+n-1$. Then $\dim N_\Omega=n-1$. Let $k\in J$, $S=\supp x_k$, $T=\Omega\setminus S$ and $b=\dim y_S$, and suppose $e_k\in y_S$. Then $\dim N_\Omega|_T=n-b$, and the rows in $N_\Omega$ that vanish on $T$ are exactly the rows $x_k\varphi(y)$ with $\varphi(e_k)=0$.
+\end{lemma}
+\begin{proof}
+Dividing the span of the family by the span of the units shows $\dim N_\Omega=(m+n-1)-m$. On $T$ we have $x_k=0$, so in the same way the family $T'=T\cup\{E_l:l\ne k\}$ has rank $(m-1)+\dim N_\Omega|_T$. Apply \eqref{supp} to $T'$. Its complement is $S\cup\{E_k\}$, whose right span is $y_S$, and its left span has dimension $m-1$. We get $\dim N_\Omega|_T\ge n-b$. On the other hand the rows $x_k\varphi(y)$ with $\varphi(e_k)=0$ vanish on $T$. They form a space of dimension $b-1$, since $x_k$ has no zero on $S$ and $e_k\in y_S$. As $(n-b)+(b-1)=\dim N_\Omega$, equality holds throughout.
+\end{proof}
+
+We write $D_l=x_ly_l$ for the diagonal rows. If every unit $E_l$ with $l\in J$ is a combination of the products in $\Omega$, then the $D_l$ are independent modulo $N_\Omega$, because the coefficients of $E_l$ pair to zero with $N_\Omega$ and with $D_{l'}$, $l'\neq l$, and to $1$ with $D_l$.
+
+\subsection{The smallest parts}
+Fix a basis consisting of $r$ of the products, and split the family of these products together with the eight units $E_k$ into connected parts. A part without units is a single product. Conjugation fixes the products and exchanges $E_k$ and $E_{-k}$, and a part containing a unit also contains a product, so $E_k$ and $E_{-k}$ lie in the same part. By Lemma~\ref{conn} a part containing $d$ of the four pairs $\pm1,\pm2,\pm3,\pm4$ has rank at least $4d-1$. We call it \emph{tight} if equality holds. Both of its factor spaces are then $\C^J$, where $J$ is the set of its $2d$ frequencies. The pairs $\pm1,\pm2,\pm4$ are called primitive. Doubling permutes them cyclically.
+
+\begin{lemma}\label{single}
+Suppose a primitive pair $\pm i$ forms a tight part. Then the one-input parts of the combinations of its products with diagonal product part form a nonzero space $J_i\subseteq L$, supported on the frequencies $\pm i,\pm2i$. The projection of $J_i$ to the frequencies $\pm2i$ is nonzero on each of the two inputs.
+\end{lemma}
+\begin{proof}
+The support is clear from \eqref{q}. At frequency $2i$ the row is $x_i^2$ on the first input. By Lemma~\ref{tight} the space of off-diagonal rows is one-dimensional, spanned by $x_iy_{-i}$. If the projection to $\pm 2i$ on the first input were zero, $x_i^2$ would pair to zero with every combination whose product is diagonal, so $x_i^2=\kappa x_iy_{-i}$. As $x_i$ has no zeros, $x_i=\kappa y_{-i}$. Then $D_i=\kappa|y_i|^2$ and $D_{-i}=\cj\kappa|y_i|^2$ are proportional, a contradiction. The second input is treated in the same way.
+\end{proof}
+
+Suppose two different primitive pairs $\pm i$ and $\pm i'$ form tight parts. After exchanging them if necessary, $\pm2i$ is different from $\pm i'$ and $\pm2i'$. Then $J_i$ contains an element that is nonzero at $\pm2i$, while $J_{i'}$ is nonzero and vanishes there. So $\dim L\ge2$, and the same holds for the projection of $L$ to either input.
+
+\begin{lemma}[\lean{no\_tight\_two}]\label{twopair}
+There is no tight part with exactly two primitive pairs $\pm h,\pm i$, $i=2h$, such that $x_i^2$ and $y_i^2$ are off-diagonal rows on its products.
+\end{lemma}
+\begin{proof}
+Let $N$ be the space of off-diagonal rows and $S=\supp x_i$, $T$ its complement. Contracting an expansion of $E_i$ shows $e_i\in y_S$. By Lemma~\ref{tight}, $x_i^2=x_i\varphi(y)$ with $\varphi(e_i)=0$, that is, $x_i=\sum_{l\ne i}a_ly_l$ on $S$. Multiply by $x_{-i}$ and compare with the conjugate equation multiplied by $x_i$. Modulo $N$ this gives $a_{-i}D_{-i}=\cj{a_{-i}}D_i$, so $a_{-i}=0$. Thus $x_i$ and $x_{-i}$ are combinations of $y_h,y_{-h}$ on $S$. They are independent there, since the left factors span $\C^J$. So the projection of $y_S$ to the frequencies $\pm h$ is onto. As $y_S$ also contains $e_{\pm i}$, it is all of $\C^J$, and $N|_T=0$. A product in $T$ would be diagonal, so $T$ is empty. By the same argument $y_i$ is a combination of $x_h,x_{-h}$ everywhere. Multiplying the two expressions puts $D_i$ in $N+\Span(D_h,D_{-h})$, a contradiction.
+\end{proof}
+
+If $L=0$, the hypothesis on $x_i^2$ and $y_i^2$ is automatic for such a part. Indeed at frequency $2i=4h$ the only contribution to \eqref{q} from $\pm h,\pm 2h$ is $x_i^2$, and it must pair to zero with all combinations giving diagonal products.
+
+\subsection{Counting}
+
+\begin{proposition}[\lean{IsNet.fifteen\_le}, \lean{IsNet.main}]\label{red}
+We always have $r+\dim L\ge14$, so $H\ge15$. For $H=15$ we have $r=14$ and $L=0$, and the primitive units lie in one part of rank $11$ whose factor spaces are both $\C^I$, $I=\{\pm1,\pm2,\pm4\}$.
+\end{proposition}
+\begin{proof}
+The ranks of the parts are at least $16$ minus the number of parts that contain units, so $r\ge12$. If $r=12$ there are three tight primitive pairs and $\dim L\ge2$. If $r=13$ there are two possibilities. Either there are four parts with units and at most one of them is not tight, so that two primitive pairs form tight parts and $\dim L\ge2$; or there are three parts, all tight, containing $2,1,1$ pairs, and at least one primitive pair forms a tight part, so $\dim L\geq1$. This proves the first claim, and for $H=15$ it leaves the following cases.
+
+\begin{enumerate}
+\item[(a)] $r=12$, $\dim L=2$, and all four pairs form tight parts.
+\item[(b)] $r=13$, $\dim L=1$, and there are three tight parts with $2,1,1$ pairs. The pair $\pm3$ is not in the large part, since otherwise two primitive pairs would form tight parts.
+\item[(c)] $r=14$, $L=0$, and no primitive pair forms a tight part. Four parts with units would need rank at least $12+3$. With three such parts, of total rank $13$ or $14$, at most one is not tight. Hence only one primitive pair is alone, and two primitive pairs share a tight part, against Lemma~\ref{twopair}. With two parts all are tight. If they contain two pairs each, one of them contains two primitive pairs, again against Lemma~\ref{twopair}. So they contain $3$ and $1$ pairs, and the single pair is $\pm3$. One part would have rank at least $15$.
+\end{enumerate}
+In case (c) the claim holds. We now exclude (a) and (b).
+
+\case{A block of rank three.} Let $\pm i$ be a primitive pair that forms a tight part, and suppose that there is a one-dimensional space containing the one-input parts of all combinations of units in this block with diagonal product. Here we use \emph{all} units whose product is nonzero and lies in the block. Suppose also that this line has nonzero entries at $\pm i$ and $\pm2i$ on both inputs. We claim that a combination of these units with zero product part has zero one-input part. Write $x,y$ for $x_i,y_i$. The off-diagonal rows form a line, so $x\cj y=\theta g$ with a constant phase $\theta$ and a real row $g$. By rotating the coordinate of $y$ we may assume $\theta=1$. The row $g$ has no zeros. By assumption the rows $x^2,y^2,cx,cy$ and their conjugates span at most a line modulo $g$, and we can choose a real row $f$ generating it. Put $\tau=f/g$. Then $x^2/g$, $y^2/g$ and $cx/g$ are affine functions of $\tau$, and the first two are not constant. From $(x^2/g)\cdot\cj{(y^2/g)}=1$ we get a quadratic equation for $\tau$, so $\tau$ takes at most two values.
+
+Scaling a unit by a positive number does not affect the claim, so let $g=\pm1$. The values of $\tau$ and $g$ determine $x^2$, $x\cj y$, $cx$, hence $(x,y,c)$ up to a common sign, hence the square of the unit. So there are at most four different squares. The products have rank $3$, so the claim can only fail if the squares, taken without their constant terms, have rank $4$, and then both signs of $g$ occur for both values of $\tau$. But if $\tau$ is the same and $g$ changes sign, $x$ is multiplied by $\pm\sqrt{-1}$ while $cx/g$ stays the same. As $c$ is real, $c=0$ for both units. So $c$ vanishes throughout, and the line has no entry at $\pm i$, a contradiction.
+
+\case{Case (a).} Each $J_i$ is a line, since $J_{2i}$ is nonzero at $4i$ and $J_i$ is not. Any two of the three lines are independent and $\dim L=2$, so there is a relation between them with nonzero coefficients. At $\pm2i$ only $J_i$ and $J_{2i}$ can be nonzero, and $J_i$ is nonzero on both inputs. So $J_{2i}$ is nonzero at $\pm2i$ on both inputs. This shows that every $J_i$ is nonzero at $\pm i$ and $\pm2i$ on both inputs. Also, $L$ has no entry at $\pm3$, and its projection to either input is injective.
+
+Consider a combination of units with zero product part. The products span a direct sum of four blocks, and a product in it lies in one block, so the combination splits. A unit with zero product has a one-input part on one input only, which lies in $L$ and hence is zero. Combinations in the block $\pm3$ have one-input part supported on $\pm3$, hence zero. In a primitive block $\pm i$ the one-input parts lie in $L$ and are supported on $\pm i,\pm2i$, so they lie in $J_i$, and the claim above applies. So $L=0$, a contradiction (\lean{no\_twelve}).
+
+\case{Case (b).} Let $\pm h,\pm i$ with $i=2h$ be the pairs in the large part, and $\pm k$ with $k=2i$ the third primitive pair, so $2k=-h$. The line $L=J_k$ is spanned by some $\gamma$, which is nonzero at $\pm h$ on both inputs. We claim that it is also nonzero at $\pm k$ on both inputs. If it vanished there on the first input, $cx_k$ would be a multiple of $x_ky_{-k}$ on the block $\pm k$, so $c=\kappa y_{-k}$. If $\kappa\neq0$, all $y_k$ have the same real direction, although the right factors span the plane. So $c=0$ on the block, and $\gamma$ vanishes at $\pm k$ on the second input as well. The same follows if we start from the second input. Then $x_i^2$ and $y_i^2$, which are the entries of $q$ at $2i=k$ on the large block, are off-diagonal rows, against Lemma~\ref{twopair}.
+
+As in case (a), zero products and the blocks $\pm3$ and $\pm k$ contribute nothing to $L$. So some combination of units in the large block has zero product part and one-input part a nonzero multiple of $\gamma$. We show that this is impossible. Let $\Omega$ be the set of all units whose nonzero product lies in the large block, and $N=N_\Omega$. Adding products in the span of a connected family keeps it connected, so Lemma~\ref{tight} applies with $m=n=4$. The entries of $q^X$ at $3h$, $2i$ and $h$ on $\Omega$ are $2x_hx_i$, $x_i^2$ and $2x_ix_{-h}+2cx_h$. On combinations with diagonal product, $q$ takes values in $\C\gamma$, which is zero at $3h$ and nonzero at $h$. Hence
+\begin{equation}\label{thirteen}
+x_hx_i\in N,\qquad x_i^2-\mu\,(2x_ix_{-h}+2cx_h)\in N
+\end{equation}
+for some constant $\mu$. We will show that $x_i^2$ pairs to zero with every combination whose product part is zero. Since $\gamma$ is nonzero at $k=2i$ on the first input, this is the contradiction we want.
+
+Let $S=\supp x_h$ and $T=\Omega\setminus S$. By Lemma~\ref{tight} and \eqref{thirteen}, $x_i=\varphi(y)$ on $S$ for a functional $\varphi$ with $\varphi(e_h)=0$. If $T$ is empty, $x_i^2=x_i\varphi(y)$ is a combination of rows $x_iy_l$ and we are done. Let $T$ be nonempty. As $y_S$ contains $e_{\pm h}$, its dimension is $2+q$, where $q$ is the rank of $y_{\pm i}$ on $S$, and $\dim N|_T=2-q$. No product is diagonal, so $N|_T\ne0$ and $q\le1$.
+
+Suppose $q=0$. Then $y_{\pm i}=0$ on $S$, and $x_i=\alpha y_{-h}$ there. The rows of $N$ vanishing on $T$ are the multiples of $x_hy_{-h}$, so this row is a constant times a real one. The three rows $D_h,D_{-h},x_hy_{-h}$ are independent and supported on $S$. For a given real direction of $y_h$ the direction of $x_h$ is determined, and with it the values of the three rows up to a common factor. So $y_h$ takes at least three real directions on $S$. If $\alpha\ne0$, the rows $x_iy_h$, $x_iy_{-h}$ and $x_{-i}y_h$ of $N$ restrict on $S$ to multiples of $|y_h|^2$, $\cj{y_h}^2$ and $y_h^2$. These are independent on three real directions, since a nonzero binary quadratic form vanishes on at most two. So no nonzero row in $N$ vanishes on $S$. But $x_iy_{-i}\in N$ does, and it is not zero, since otherwise $D_i=0$. So $\alpha=0$, and $x_{\pm i}=0$ on $S$, while $x_{\pm h}=0$ on $T$. Projecting the expansions of $E_{\pm h}$ to the left coordinates $\pm h$ shows that the products in $S$ generate these units. The family splits into $S\cup\{E_{\pm h}\}$ and $T\cup\{E_{\pm i}\}$, which have complementary left spaces. This is a contradiction.
+
+Suppose $q=1$. On $S$ the entry $y_i$ is a fixed complex number times a real row, so $D_i$ and $x_iy_{-i}$ are proportional there. Hence some $d_+=D_i-\kappa x_iy_{-i}$ vanishes on $S$. Let $d_-$ be its conjugate. The two rows are independent modulo $N$. The space $N|_T$ is a line, and on $T$ the left factors lie in $\C^{\{\pm i\}}$. Suppose $y_h$ is not identically zero on $T$. Then $x_iy_h$ spans $N|_T$, and it has no zero on $T$, because at a zero all of $N$ would vanish and the product would be diagonal. Since $x_{-i}y_h$, $x_iy_{-i}$ and $x_iy_{-h}$ are multiples of it, $x_{-i}$ is a multiple of $x_i$, and $y_{\pm i},y_{-h}$ are multiples of $y_h$ on $T$. So all products in $T$ are proportional, but $d_+,d_-$ are independent rows supported on $T$, a contradiction. Hence $y_{\pm h}=0$ on $T$. Now \eqref{thirteen} gives $x_i^2|_T\in N|_T=\C\,x_iy_{-i}|_T$, so $x_i$ is a multiple of $\cj{y_i}$ on $T$, and $D_i,D_{-i}$ are proportional there. All rows $x_ay_b$ restricted to $T$ therefore lie in a space of dimension two, which must be spanned by $d_+$ and $d_-$. So each such restriction, extended by zero, is itself a combination of rows $x_ay_b$. Consequently, if a combination of units has zero product part, so do its restrictions to $T$ and to $S$. On $T$ the row $x_i^2$ is a multiple of $x_iy_{-i}$, and on $S$ it equals $x_i\varphi(y)$. So it pairs to zero with both (\lean{no\_thirteen}).
+\end{proof}
+
+\section{The core}\label{core}
+
+Let $H=15$. The part of rank $11$ in Proposition~\ref{red} contains eleven products, which we index by $t=1,\dots,11$. They are independent, and together with the six units $E_m$, $m\in I$, they form a connected family. Each $E_m$ has unique coordinates $Z_t(m)$ in the basis of products. With rows $x_k,y_k,z_k\in\C^{11}$ we have
+\begin{equation}\label{tens}
+\sum_{t}x_k(t)\,y_l(t)\,z_m(t)=\one[k=l=m]\qquad(k,l,m\in I).
+\end{equation}
+The vectors $Z_t$ are real. Let $N$ be the space of all rows $r\in\C^{11}$ with $\sum_t z_m(t)r(t)=0$ for every $m\in I$. The rows $z_m$ are independent by \eqref{tens}, so $\dim N=5$. By \eqref{tens} $N$ contains $x_ky_l$ whenever $k\neq l$, and by Lemma~\ref{tight} these rows span it. Because $L=0$, it also contains $q^X(k)$ and $q^Y(k)$ for every $k\ne0$, where we put $x_k=y_k=0$ for $k\notin I$. We call these data a \emph{core} and show that there are none.
+
+\subsection{Three equal factors and a count of supports}
+
+\begin{lemma}[\lean{Tri.swap23}]\label{sym}
+Any two of the three factors $X,Y,Z$ give eleven independent products, which together with the six units form a connected family. Each of the factors spans $\C^I$.
+\end{lemma}
+\begin{proof}
+Write \eqref{tens} as a vanishing sum of the seventeen tensors $X_t\otimes Y_t\otimes Z_t$ and $-e_m^{\otimes3}$. No nonempty proper partial sum vanishes. Indeed, contracting the third factor gives six independent relations on the family $\{X_t\otimes Y_t\}\cup\{E_m\}$, hence all its relations. If a partial sum over $A$ vanished, every relation would split along $A$, and so would the family. In particular no term is zero. Now if the family formed by two of the factors split into two parts, projecting the vanishing sum to the span of one part would give a vanishing partial sum. So each such family is connected. The factors span $\C^I$: for $X$ and $Y$ this is known, and the $z_m$ are independent. By Lemma~\ref{conn} the rank is at least $11$. Contracting \eqref{tens} with the remaining factor shows that the units are in the span of the eleven products. So these are independent.
+\end{proof}
+
+By symmetry we may write $(P,Q,R)$ for the three factors in any order. For a label $k$ let $S=\supp p_k$ and let $T$ be its complement. Put $d_Q=6-\dim Q_S$ and $d_R=6-\dim R_S$, and let
+\[
+D_R=\{v\in\C^I:\ \textstyle\sum_mv_mr_m=0\text{ on }S\},\qquad \dim D_R=d_R .
+\]
+
+\begin{lemma}[\lean{Tri.count}]\label{count}
+We have $|T|=d_Q+d_R$, that is, $|S|=\dim Q_S+\dim R_S-1$. The products $P_t\otimes Q_t$ with $t\in T$, together with the units $E_l$, $l\ne\pm k$, have rank $4+d_Q$. The space $D_R$ consists of the $v$ for which the diagonal matrix $\operatorname{diag}(v)$ is a combination of the products $P_t\otimes Q_t$ with $t\in T$, and $v_{\pm k}=0$ for these $v$.
+\end{lemma}
+\begin{proof}
+By \eqref{tens}, $Q_S$ and $R_S$ contain $e_{\pm k}$. So $v_{\pm k}=0$ for $v\in D_R$. By Lemma~\ref{sym} we can apply Lemma~\ref{tight} to $P,Q$ with $m=n=6$, and the off-diagonal rows restricted to $T$ have rank $d_Q$. This gives the rank in the second statement. It also shows that the combinations of the independent products in $T$ that are diagonal form a space of dimension $|T|-d_Q$. By uniqueness of coordinates, the combination giving $\operatorname{diag}(v)$ has coefficients $\sum v_mr_m$, and it is supported on $T$ exactly if $v\in D_R$. So $|T|-d_Q=d_R$.
+\end{proof}
+
+In particular every support has at least three elements. We write $F_T$ for the family in the second statement of the lemma, and call the two pairs different from $\pm k$ the \emph{exterior} pairs. An exterior pair is \emph{active} if some $v\in D_R$ is nonzero on it. A unit $E_l$ with $v_l\neq0$ for some $v\in D_R$ lies in a connected part of $F_T$ that contains a product. As before, this part also contains $E_{-l}$.
+
+\subsection{Supports of size three}
+
+\begin{lemma}\label{outfive}
+Every $z_k$ has at least five nonzero entries.
+\end{lemma}
+\begin{proof}
+Let $S=\supp z_k$ and $|S|\le4$. By Lemma~\ref{count}, one of $X_S$ and $Y_S$ has dimension $2$ and the other at most $3$. By symmetry let $X_S=\C^{\{\pm k\}}$. The coefficients $z_k,z_{-k}$ are supported on $S$, so $D_k,D_{-k}$ are independent on $S$ modulo $N|_S$, and $\dim N|_S\le|S|-2=\dim Y_S-1$. The rows $x_k\varphi(y)$ with $\varphi(e_k)=0$ have exactly this dimension on $S$, since $x_k$ has no zero there and $e_k\in Y_S$. So they make up $N|_S$. On $S$ we have $q^X(2k)=x_k^2$, hence $x_k=\varphi(y)$ with $\varphi(e_k)=0$. Multiplying by $x_{-k}$ and comparing with the conjugate, as in Lemma~\ref{twopair}, shows that $y_{-k}$ does not occur in $\varphi(y)$. So $x_{\pm k}$ are combinations of the four rows $y_l$, $l\ne\pm k$, whose rank on $S$ is $\dim Y_S-2\le1$. This is impossible, since $x_k,x_{-k}$ are independent on $S$.
+\end{proof}
+
+\begin{proposition}[\lean{Core.no\_three}]\label{three}
+No row of a core has a support of size three.
+\end{proposition}
+\begin{proof}
+Suppose one has. By Lemma~\ref{outfive} it belongs to $X$ or $Y$, say to $X$, and we write it as $x_e$. Let $S=\supp x_e$ and let $T$ be the set of the other eight indices. By Lemma~\ref{count}, $Y$ and $Z$ are supported on $\pm e$ for all $t\in S$, and $d_Y=d_Z=4$. Choose signs so that the other labels are $\pm j,\pm l$ with $l=2j$ and $e=2l$, and put $J=\{\pm j,\pm l\}$. On $T$ the left factors lie in $\C^J$, all units $E_a$, $a\in J$, are combinations of products in $T$, and $F_T$ has rank $8$.
+
+\case{The family $F_T$ is connected.} The rows $z_{\pm j}$ and $z_{\pm l}$ vanish on $S$ and have at least five nonzero entries. If the pairs $\pm j$ and $\pm l$ were in different parts of $F_T$, these entries would have to be in disjoint subsets of $T$, which has only eight elements. So one part contains both pairs, and its rank is at least $7$. If it is $7$, the part is tight and both its factor spaces are $\C^J$. On its products $q^X(e)=x_l^2$ and $q^Y(e)=y_l^2$, and these rows are off-diagonal there. This contradicts Lemma~\ref{twopair}, which applies with $h=j$, $i=l$. So the rank is $8$, and all products in $T$ belong to this part.
+
+Let $V=Y_T$. It contains $\C^J$, and $\dim V\le8+1-4=5$. If $y_{\pm e}$ vanished on $T$, projecting the expansion of $E_e$ to the right coordinates $\pm e$ would show that $E_e$ is a combination of products in $S$, against Lemma~\ref{outfive}. So $\dim V=5$, and on $T$ the rows $y_{\pm e}$ are multiples of one real row $f\neq0$. The coordinates on $V$ are $y_{\pm j},y_{\pm l},f$. Let $N_T$ be the space of off-diagonal rows on $T$. It contains all products of a row $x_a$ with $f$. By Lemma~\ref{tight}, with $m=4$ and $n=5$, it has dimension $4$. The four rows $D_a$, $a\in J$, are independent modulo $N_T$. As $x_{\pm e}=0$ on $T$, the entries of $q^X$ at $2l$ and $3j$ are $x_l^2$ and $2x_jx_l$ there. So
+\begin{equation}\label{three1}
+x_l^2\in N_T,\qquad x_jx_l\in N_T .
+\end{equation}
+Let $U$ be the support of $x_l$ in $T$, let $W=T\setminus U$ and $b=\dim y_U$. As before $e_{\pm l}\in y_U$. By Lemma~\ref{tight}, there are constants such that on $U$
+\begin{equation}\label{three2}
+x_l=Ay_{-l}+By_j+Cy_{-j}+Df,\qquad x_j=E'y_{-l}+Fy_j+Gy_{-j}+Kf .
+\end{equation}
+Multiplying the first equation by $x_{-l}$ and comparing with its conjugate gives $A=0$. Moreover $\dim N_T|_W=5-b$.
+
+\case{$W$ is empty.} Multiply the first equation by $x_j$. As $x_jx_l\in N_T$, we get $B=0$. Then $x_{-l}=\cj C y_j+\cj Df$. Multiplying this by $x_j$ and the second equation by $x_{-l}$ gives $\cj CD_j\equiv x_jx_{-l}\equiv E'D_{-l}$ modulo $N_T$, so $C=0$. Then $x_l$ and $x_{-l}$ are both multiples of $f$, although the left factors span $\C^J$, a contradiction.
+
+\case{$W$ is not empty.} On $U$ the independent rows $x_{\pm l}$ are combinations of $y_{\pm j}$ and $f$. As $y_U$ contains $e_{\pm l}$, the rank of these three rows on $U$ is $b-2$, so $b\ge4$. No product is diagonal, so $N_T|_W\ne0$ and $b\leq4$. Hence $b=4$ and $N_T|_W$ is a line.
+
+First, $W$ has more than one element. Suppose $W=\{w\}$. If $e_a\notin y_U$ for some $a=\pm j$, choose a functional $\psi$ on $V$ that vanishes on $y_U$ and not at $e_a$. Applying it to the expansion of $E_a$ shows that $X_w$ is a multiple of $e_a$, which is impossible for a nonzero real vector. So $\C^J\subseteq y_U$. Since $y_U$ has dimension $4$ and $V$ has dimension $5$, $Y_w\notin y_U$. A functional that vanishes on $y_U$ but not at $Y_w$ shows that $X_w\otimes Y_w$ occurs in no relation of $F_T$. This contradicts connectedness.
+
+Next, both factors are supported on $\pm j$ for all $t\in W$. For the left factor this is clear, and $x_{\pm j}$ has no zero on $W$. Suppose one of the rows $y_{\pm l},f$ is not identically zero on $W$, and call it $v$. Then $x_jv$ spans $N_T|_W$, and it has no zero on $W$, since no product is diagonal. The rows $x_{-j}v$, $x_jy_{-j}$, $x_{-j}y_j$ and the products of $x_j$ with $y_{\pm l},f$ are multiples of it. So all products in $W$ are proportional, which contradicts independence.
+
+So $y_{\pm l}$ and $f$ vanish on $W$. On $U$ the rows $y_{\pm j},f$ have rank $2$ and span the same space as $x_{\pm l}$. In particular $f=ax_l+\cj ax_{-l}$ on $U$ with $a\ne0$, and this holds on $T$ as both sides vanish on $W$. We can rewrite the second equation of \eqref{three2} as $x_j=E'y_{-l}+Px_l+Qx_{-l}$ on $U$. Multiply by $f$. The resulting equation holds on $T$. The rows $x_af$ are in $N_T$, and $fy_{-l}\equiv\cj aD_{-l}$ modulo $N_T$. So $E'=0$, and the left factors on $U$ span a space of dimension two. It contains $e_{\pm l}$, as we see by projecting the expansions of $E_{\pm l}$ to the right coordinates $\pm l$, which vanish on $W$. So the left space of $U\cup\{E_{\pm l}\}$ is $\C^{\{\pm l\}}$ and that of $W\cup\{E_{\pm j}\}$ is $\C^{\{\pm j\}}$. Hence $F_T$ splits, a contradiction.
+\end{proof}
+
+\subsection{Supports of size four and five}
+
+\begin{proposition}[\lean{Core.all\_six}]\label{sixp}
+Every row of a core has at least six nonzero entries.
+\end{proposition}
+\begin{proof}
+Suppose that the minimal size is four. By Lemma~\ref{outfive} it is attained in $X$ or $Y$, say by $x_k$. One of $Y_S,Z_S$ has dimension $2$ and the other $3$. Let $R$ be the one with $R_S=\C^{\{\pm k\}}$, and let $Q$ be the other. Then $d_R=4$, $d_Q=3$ and $|T|=7$. All exterior units are combinations of the products $X_t\otimes Q_t$, $t\in T$, and $F_T$ has rank $7$, so these seven products are a basis of its span. If the exterior pairs are in different parts of $F_T$, one of these parts contains at most three products. The rows $r_{\pm l}$ of its pair vanish on $S$ and are supported on these products, so they have at most three nonzero entries, a contradiction. So one part contains both pairs. Its rank is at least $7$, so it is all of $F_T$, and both factor spaces on $T$ are $\C^{I\setminus\{\pm k\}}$. In particular $\supp q_k\subseteq S$ has size at most $4$, so $Q\ne Z$ by Lemma~\ref{outfive}. Hence $Q=Y$. Write the exterior pairs as $\pm h,\pm i$ with $h=2k$, $i=4k$. As $x_{\pm k}$ and $y_{\pm k}$ vanish on $T$, the entries of $q^X$ and $q^Y$ at $2i=-k$ on $T$ are $x_i^2$ and $y_i^2$. They are off-diagonal rows, against Lemma~\ref{twopair}.
+
+Now suppose that the minimal size is five, and let $S=\supp p_k$ be \emph{any} support of size five, in any factor $P$. Then $d_Q+d_R=|T|=6$.
+
+\case{We have $d_Q=d_R=3$, and $p_{\pm k},q_{\pm k},r_{\pm k}$ all have support $S$.} If $d_R=4$, all exterior units are combinations of the six products in $T$, and $F_T$ has rank $6$. A part containing both exterior pairs would have rank at least $7$. If they are in different parts, one of these contains at most three of the products, and as before some row $r_l$ has at most three nonzero entries. Both are impossible. By symmetry $d_Q\ne4$. So $d_Q=d_R=3$, both exterior pairs are active, and $F_T$ has rank $7$. If the pairs are in different parts, $D_R$ is the direct sum of its projections to them, so it contains the full plane of one pair $\pm l$. The part of the other pair contains at least two products, since a nonzero real diagonal matrix has rank at least two. So $r_{\pm l}$, which vanish on $S$, have at most four nonzero entries, a contradiction. Hence one part contains both pairs. It has rank at least $7$, so it is all of $F_T$, and $p_{\pm k}$ and $q_{\pm k}$ vanish on $T$. Exchanging $Q$ and $R$ gives the same for $r_{\pm k}$. As no support has fewer than five elements, the claim follows.
+
+\case{The third factor on $S$.} By the last statement we may now take $(P,Q,R)=(X,Y,Z)$. Let $\pm h$ and $\pm i$ be the exterior pairs, with $2h=k$ and $i=2k$. (For given $k$ this fixes $h=-4k$.) The space $Z_S$ is spanned by $e_{\pm k}$ and one vector $u\in\C^{\{\pm h,\pm i\}}$, which we may choose real, and $D_Z=\{v:v_{\pm k}=0,\ \sum v_mu_m=0\}$. We claim that
+\begin{equation}\label{pred}
+u_i=u_{-i}=0 .
+\end{equation}
+First, as $u$ is real and nonzero, it is not a multiple of a coordinate vector. So $D_Z$ lies in no coordinate hyperplane of $\C^{\{\pm h,\pm i\}}$ and contains a vector whose four entries are all nonzero. The corresponding diagonal matrix has rank four, so
+\begin{equation}\label{four}
+X_T=Y_T=\C^{\{\pm h,\pm i\}} .
+\end{equation}
+Suppose \eqref{pred} fails. Then $D_Z$ projects onto the plane of $\pm h$. We apply Lemma~\ref{tight} to $F_T$, which is connected of rank $7$. Let $S'$ be the support of $x_h$ in $T$. Contracting a diagonal matrix $\operatorname{diag}(v)$ with $v\in D_Z$, $v_h\neq0$, shows $e_h\in y_{S'}$. On $T$ the entry of $q^X$ at $2h=k$ is $x_h^2$. So $x_h=\varphi(y)$ on $S'$ with $\varphi(e_h)=0$. Multiply by $x_{-h}$ and compare with the conjugate. If $a$ is the coefficient of $y_{-h}$, the row $aD_{-h}-\cj aD_h$ is off-diagonal on $T$, and pairing it with the coefficients of $\operatorname{diag}(v)$ gives $av_{-h}=\cj av_h$ for all $v\in D_Z$. So $a=0$, and $x_{\pm h}$ are combinations of $y_{\pm i}$ on $S'$. By \eqref{four} $x_{\pm h}$ are independent. So $y_{S'}$ contains $e_{\pm h}$ and projects onto the plane of $\pm i$, and it has dimension $4$. By Lemma~\ref{tight} the off-diagonal rows vanish on $T\setminus S'$, so this set is empty. In the same way $y_{\pm h}$ are combinations of $x_{\pm i}$ on $T$. Multiplying, we see that $D_{\pm h}$ are combinations of $D_{\pm i}$ and off-diagonal rows on $T$. So the coefficients of $\operatorname{diag}(v)$, $v\in D_Z$, are determined by their pairing with $D_i$ and $D_{-i}$, that is, by $v_i$ and $v_{-i}$. This contradicts $\dim D_Z=3$ and proves \eqref{pred}.
+
+\case{Conclusion.} By \eqref{pred}, $z_{\pm i}$ vanish on $S$, so $S_2=\supp z_i$ is contained in $T$ and has five or six elements. If it had six, it would be $T$, and by Lemma~\ref{count} and \eqref{four} its size would be $4+4-1=7$. So $|S_2|=5$. Apply what we have proved to $S_2$ and the label $i$ in place of $k$. The space $Z_{S_2}$ is spanned by $e_{\pm i}$ and a nonzero vector that vanishes at $\pm2i$. The remaining pair is the one whose double is $\pm i$, which is $\pm k$. But $z_{\pm k}$ vanish on $T$, and $S_2\subseteq T$. This is a contradiction.
+\end{proof}
+
+\subsection{Pure and dense products}
+
+Say that $t$ is \emph{pure} at $\pm p$ if $X_t$, $Y_t$ and $Z_t$ all vanish outside $\{\pm p\}$, and \emph{dense} if none of the three has a zero entry on $I$.
+
+\begin{proposition}[\lean{Core.omission}, \lean{Aligned.doublets}]\label{pure}
+In a core every $t$ is dense or pure at some pair. For each pair the number of $t$ pure at it is $0$ or $2$. If it is $2$, there is a vector $v$ supported on $\{\pm p\}$ with $v_p,v_{-p}\ne0$ such that $\sum_mv_mz_m$ vanishes at every $t$ that is not pure at $\pm p$, and similarly for $X$ and $Y$.
+\end{proposition}
+\begin{proof}
+Let $T$ be the set where some row $p_k$ vanishes, and assume it is not empty. By Proposition~\ref{sixp}, $|T|\le5$, and no two supports are disjoint. So $D_R$ does not contain the full plane of an exterior pair $\pm l$, because then $r_{\pm l}$ would vanish on $S$. If $d_Q=0$, all off-diagonal rows for $P,Q$ would vanish on $T$, which is impossible. So $d_Q>0$, and by symmetry $d_R>0$.
+
+If $d_R\ge2$, both exterior pairs are active. If they are in one part of $F_T$, then $4+d_Q\ge7$. If they are in different parts, each of these has rank at least $3$, so $4+d_Q\ge6$, and $D_R$ is the sum of a line for each pair, so $d_R=2$. Hence $d_R\ge3$ implies $d_Q\ge3$, and by symmetry the converse holds. This contradicts $d_Q+d_R=|T|\le5$. So $d_Q,d_R\le2$. If $d_R=2$ the pairs are in different parts and $d_Q\geq2$. So $(d_Q,d_R)$ is $(1,1)$ or $(2,2)$.
+
+In the first case $|T|=2$, and $D_R$ is spanned by a real vector $v$. The matrix $\operatorname{diag}(v)$ is a combination of two products, so it has rank two and $v$ is supported on one pair $\pm p$. The spaces $P_T$ and $Q_T$ have dimension at most $2$ and contain $e_{\pm p}$, so both products are supported on $\pm p$ in $P$ and $Q$. Exchanging $Q$ and $R$ gives the same for $R$. In the second case $|T|=4$, each of the two parts contains at least two products, hence exactly two, and the same argument applies to each part.
+
+So all $t\in T$ are pure in all three factors. This proves the first statement. Given a pair $\pm p$ at which some $t$ is pure, let $k$ be a label not in this pair. The $t$ pure at $\pm p$ are among those where $x_k$ vanishes, and there are exactly two of them there. For the last statement take $P=X$, $Q=Y$, $R=Z$ and this $k$. The coefficients of the diagonal matrix supported on $\pm p$ are $\sum v_mz_m$, and they vanish at all $t$ except the two pure ones. As $v$ is real, $v_p$ and $v_{-p}$ are both nonzero. The other factors are treated in the same way.
+\end{proof}
+
+We call two products pure at the same pair a \emph{doublet}. Let $g$ be the number of doublets, and let $D$ be the set of dense $t$, so $|D|=11-2g$.
+
+\section{A rational parametrization}\label{chart}
+
+Choose a set of labels $\Lambda\subset I$ containing both $p$ and $-p$ if the pair has no doublet, and exactly one of them if it has one. Then $|\Lambda|=6-g$.
+
+By Proposition~\ref{pure}, if $\pm p$ has a doublet, then $x_{-p}$ is a constant multiple of $x_p$ at all $t$ outside the doublet, in particular on $D$, and the same holds for $y$ and $z$. Let $N_0$ be the space of rows in $N$ that vanish off $D$.
+
+\begin{lemma}\label{indep}
+We have $\dim N_0\le|\Lambda|-1$. If $k\neq l$ are in $\Lambda$, then $x_ky_l\in N_0$. The rows $D_l$, $l\in\Lambda$, restricted to $D$, are independent modulo $N_0$.
+\end{lemma}
+\begin{proof}
+For each doublet, at $\pm p$ say, the row $x_py_{-p}\in N$ is nonzero on this doublet and zero on the others. So the $g$ conditions of vanishing at one chosen element of each doublet are independent on $N$, and $\dim N_0\le5-g$. If $k\ne l$ are in $\Lambda$ and $t$ is pure at $\pm p$, then $k$ and $l$ are not both in $\{\pm p\}$, so $x_ky_l$ vanishes at $t$.
+
+Suppose $\sum_lw_lD_l|_D\in N_0$. For $l\in\Lambda$ and $m\neq\pm l$, the products $x_ly_lz_m$ vanish off $D$, so $\sum_{t\in D}x_ly_lz_m=0$ by \eqref{tens}. It remains to find, for each $l$, some $m\in\{\pm l\}$ with $\sum_{t\in D}x_ly_lz_m\ne0$ such that no other term contributes. If $\pm l$ has no doublet, take $m=l$. Then the sum over $D$ equals the full sum, which is $1$, and $D_{-l}$ pairs to $0$ with $z_l$. Let $\pm l$ have a doublet $\{t,t'\}$, and suppose the sum over $D$ is zero for both $m=\pm l$. On $D$ the rows with label $-l$ are multiples of those with label $l$, so $\sum_{D}x_ay_bz_m=0$ for all $a,b,m\in\{\pm l\}$. Then the two products pure at $\pm l$ alone satisfy \eqref{tens} for these labels. Choose $v\ne0$ supported on $\pm l$ with $\sum_mv_mz_m(t)=0$. Then $\operatorname{diag}(v)$ is a multiple of $X_{t'}\otimes Y_{t'}$, whose off-diagonal entries are nonzero. So $\operatorname{diag}(v)=0$, a contradiction. Pairing with $z_m$ now gives $w_l=0$ for every $l$.
+\end{proof}
+
+\begin{proposition}[\lean{Aligned.param}, \lean{Aligned.cc}]\label{param}
+There are distinct real numbers $s_t$ $(t\in D)$, distinct complex numbers $\zeta_l$ $(l\in\Lambda)$, nonzero reals $\alpha_t,\beta_t$ and nonzero complex $a_l,b_l$ such that $s_t\neq \zeta_l$ and
+\begin{equation}\label{par}
+x_l(t)=\frac{\alpha_t\,a_l}{s_t-\zeta_l},\qquad y_l(t)=\frac{\beta_t\,b_l}{s_t-\zeta_l}\qquad(t\in D,\ l\in\Lambda).
+\end{equation}
+If $\pm l$ has no doublet, then $\zeta_{-l}=\cj{\zeta_l}$, $a_{-l}=\cj{a_l}$ and $b_{-l}=\cj{b_l}$. If it has one, then $\zeta_l$ is real. Moreover every $r\in N_0$ has the form
+\begin{equation}\label{row}
+r(t)=\alpha_t\beta_t\,\frac{Q(s_t)}{\prod_{l\in\Lambda}(s_t-\zeta_l)}\quad(t\in D)\qquad\text{with a polynomial $Q$ of degree at most }|\Lambda|-2 .
+\end{equation}
+\end{proposition}
+\begin{proof}
+All rows in this proof are restricted to $D$, where none of the $x_l,y_l$ has a zero. Fix $b\in\Lambda$. If $\sum_{j\ne b}m_jx_jy_b=0$, then $\sum_{j\neq b} m_jx_j=0$, and multiplying by $y_l$ and using Lemma~\ref{indep} gives $m_l=0$. So the $|\Lambda|-1$ rows $x_jy_b$, $j\in\Lambda\setminus b$, are a basis of $N_0$.
+
+For $l\neq b$ write $x_by_l=\sum_{j\ne b}m_{lj}\,x_jy_b$. Take $s\ne l$, multiply by $y_s$ and compare with the same formula with $l$ and $s$ exchanged. After cancelling $y_b$ we have $\sum_jm_{lj}x_jy_s=\sum_jm_{sj}x_jy_l$. The coefficient of $D_s$ is $m_{ls}$, so $m_{ls}=0$ by Lemma~\ref{indep}. Hence
+\begin{equation}\label{mu}
+x_by_l=\mu_l\,x_ly_b\qquad(l\in\Lambda)
+\end{equation}
+with nonzero constants $\mu_l$ and $\mu_b=1$. So $y_l=\mu_l\sigma x_l$ with the row $\sigma=y_b/x_b$, and Lemma~\ref{indep} says that the squares $x_l^2$ are independent modulo the products $x_kx_l$, $k\ne l$.
+
+Now let $b,k,l$ be distinct. Expanding $x_ky_l$ in the basis and using \eqref{mu}, we get $x_kx_l=x_b\sum_{j\ne b}n_{j}x_j$. For $s\ne b,k,l$ write also $x_kx_s=x_b\sum_{j\ne b}n'_{j}x_j$. Multiplying the first by $x_s$ and the second by $x_l$ gives $\sum n_jx_jx_s=\sum n'_jx_jx_l$, and the coefficient of $x_s^2$ shows $n_s=0$. Therefore
+\begin{equation}\label{plane}
+x_kx_l=p\,x_kx_b+q\,x_lx_b,\qquad\text{that is,}\qquad \frac1{x_b}=\frac p{x_l}+\frac q{x_k}.
+\end{equation}
+No two of the $x_l$ are proportional, again by independence of the squares. So $p,q\ne0$, and all the functions $1/x_l$ lie in one plane, spanned by any two of them. We have $|\Lambda|\ge3$, so \eqref{plane} is not vacuous.
+
+The plane is stable under complex conjugation: $\cj{x_l}=x_{-l}$ if the pair has no doublet, and $\cj{x_l}$ is a multiple of $x_l$ if it has one. So it has a basis of two real functions $F,G$, and $1/x_l=c_lF+d_lG$ with $(c_l,d_l)\ne0$. The functions $F$ and $G$ have no common zero on $D$. Replacing $G$ by $G+yF$ for a real $y$ outside a finite set, we may assume that $G$ has no zero on $D$ and that all $c_l$ are nonzero. Put $s=F/G$, $\zeta_l=-d_l/c_l$, $a_l=1/c_l$ and $\alpha=1/G$. This gives the formula for $x_l$. As no two $x_l$ are proportional, the $\zeta_l$ are distinct. If $\pm l$ has no doublet, conjugating $1/x_l=c_lF+d_lG$ gives $c_{-l}=\cj{c_l}$, $d_{-l}=\cj{d_l}$. If it has one, $\cj{c_l}$ and $\cj{d_l}$ are the same multiple of $c_l$ and $d_l$, so $\zeta_l$ is real.
+
+By \eqref{mu}, $y_l=\beta\,b_l/(s-\zeta_l)$ with $\beta=\sigma\alpha$ and $b_l=\mu_la_l$, where $\beta$ may still be complex. Conjugation takes $y_l$ to $y_{-l}$ or to a multiple of $y_l$, so $\cj\beta/\beta$ is constant. Moving a constant factor from $\beta$ to the $b_l$, we can make $\beta$ real. Then the relations for $b_{-l}$ follow. If $s_t=s_{t'}$ for $t\ne t'$ in $D$, then $X_t,X_{t'}$ are proportional and so are $Y_t,Y_{t'}$, against independence of the products. Finally, \eqref{row} is the expansion in the basis $x_jy_b$, brought to the common denominator.
+\end{proof}
+
+From now on $s$ is a variable, $L_l=s-\zeta_l$, and a \emph{node} is one of the $|D|$ numbers $s_t$. We regard rows on $D$ as functions on the nodes. The numbers $\zeta_l$ are called poles. If $\pm p$ has a doublet, we have $x_{-p}=\alpha\,\cj{a_p}/L_p$ and $y_{-p}=\beta\,\cj{b_p}/L_p$ on $D$.
+
+For $p\in I$, \eqref{q} reads
+\begin{equation}\label{sq}
+q^X(2p)=x_p^2+2x_{4p}x_{-2p}+2c\,x_{2p},\qquad
+q^X(3p)=2\bigl(x_px_{2p}+x_{4p}x_{-p}+x_{-2p}x_{-4p}\bigr).
+\end{equation}
+These rows lie in $N$, but they need not vanish on the doublets.
+
+\begin{lemma}[\lean{Core.bias}, \lean{Core.rows}, \lean{Core.CC.nonreal}]\label{corr}
+{\normalfont(i)} The bias $c$ vanishes on every doublet. {\normalfont(ii)} The rows $q^X(\pm3)$ are in $N_0$. {\normalfont(iii)} If $\pm p$ has no doublet, then $q^X(2p)\in N_0$. If it has one, there is $\lambda_p\ne0$ such that $q^X(2p)-\lambda_p\,x_py_{-p}\in N_0$, and $\lambda_p\cj{b_p}$ is not a real multiple of $a_p$. The statements {\normalfont(i)}, {\normalfont(ii)} and the first part of {\normalfont(iii)} also hold for $q^Y$.
+\end{lemma}
+\begin{proof}
+Let $\{t,t'\}$ be the doublet at $\pm p$ and $v$ the vector of Proposition~\ref{pure}. Then $\sum_mv_mz_m$ has values $\omega,\omega'$ at $t,t'$ and vanishes elsewhere, so
+\begin{equation}\label{omega}
+\omega\,r(t)+\omega' r(t')=0\qquad(r\in N),
+\end{equation}
+and $\operatorname{diag}(v)=\omega X_t\otimes Y_t+\omega'X_{t'}\otimes Y_{t'}$. This matrix has rank two, so $\omega,\omega'\ne0$, and $Y_t,Y_{t'}$ are not proportional. On the doublet $q^X(p)=2c\,x_p$, since no two of the frequencies $\pm p$ add up to $p$. Applying \eqref{omega} to $q^X(p)$ and to $x_py_{-p}$ and eliminating $\omega,\omega'$ gives $c(t)y_{-p}(t')=c(t')y_{-p}(t)$. Conjugating, we get the same with $y_p$. If $c(t)$ or $c(t')$ were nonzero, $Y_t$ and $Y_{t'}$ would be proportional. This proves (i). Now (ii) holds since no two of the frequencies $\pm p$ add up to $\pm3$. The row $q^X(2p)$ equals $x_p^2$ on the doublet at $\pm p$ and vanishes on all others. Comparing \eqref{omega} for $x_p^2$ and for $x_py_{-p}$ shows that $x_p/y_{-p}$ has the same value $\lambda_p$ at $t$ and $t'$. This gives the first two parts of (iii). The arguments for $q^Y$ are the same.
+
+Suppose $\lambda_p\cj{b_p}=\tau a_p$ with $\tau$ real. Then $\tau\neq0$, and $x_py_p$ equals $\lambda_p$ times a real row: on the doublet it is $\lambda_p|y_p|^2$, on $D$ it is $\alpha\beta\,a_pb_p/L_p^2=\lambda_p\,\alpha\beta|b_p|^2/(\tau L_p^2)$, and elsewhere it is zero. So $\cj{\lambda_p}\,x_py_p=\lambda_p\,x_{-p}y_{-p}$. Pairing with $z_p$ and using \eqref{tens} gives $\cj{\lambda_p}=0$, a contradiction.
+\end{proof}
+
+\section{The four cases}\label{cases}
+
+\subsection{Two doublets}\label{two}
+Let $\pm p$ be the pair without a doublet. There are seven nodes. The poles are $\zeta_p,\zeta_{-p}$, which are conjugate, and $\zeta_{2p},\zeta_{4p}$, which are real. By Lemma~\ref{corr}, $q^X(2p)$ and $q^X(-2p)$ are in $N_0$. By \eqref{row} there are $Q_1,Q_2$ of degree at most $2$ with
+\begin{align*}
+x_p^2+2x_{4p}x_{-2p}+2c\,x_{2p}&=\alpha\beta\,Q_1/(L_pL_{-p}L_{2p}L_{4p}),\\
+x_{-p}^2+2x_{-4p}x_{2p}+2c\,x_{-2p}&=\alpha\beta\,Q_2/(L_pL_{-p}L_{2p}L_{4p})
+\end{align*}
+at the nodes. The bias terms are $2c\alpha\,a_{2p}/L_{2p}$ and $2c\alpha\,\cj{a_{2p}}/L_{2p}$. Multiply the first equation by $\cj{a_{2p}}$, the second by $a_{2p}$, and subtract. The bias cancels. Multiplying by $L_p^2L_{-p}^2L_{2p}L_{4p}/\alpha$ we get
+\begin{equation}\label{two1}
+\alpha R=\beta\,L_pL_{-p}\bigl(\cj{a_{2p}}Q_1-a_{2p}Q_2\bigr)\quad\text{at the nodes, where}
+\end{equation}
+\[
+R=\cj{a_{2p}}a_p^2L_{2p}L_{4p}L_{-p}^2-a_{2p}a_{-p}^2L_{2p}L_{4p}L_p^2+2\bigl(a_{4p}\cj{a_{2p}}^{\,2}-\cj{a_{4p}}a_{2p}^2\bigr)L_p^2L_{-p}^2 .
+\]
+The row $q^Y(3p)$ gives a polynomial $U$ of degree at most $2$ such that at the nodes
+\begin{equation}\label{two2}
+2\beta P=\alpha U,\qquad P=b_pb_{2p}L_{-p}L_{4p}+b_{4p}b_{-p}L_pL_{2p}+\cj{b_{2p}}\,\cj{b_{4p}}L_pL_{-p}.
+\end{equation}
+Multiply \eqref{two1} by \eqref{two2} and cancel $\alpha\beta$. The polynomial
+\[
+2PR-U\,L_pL_{-p}\bigl(\cj{a_{2p}}Q_1-a_{2p}Q_2\bigr)
+\]
+has degree at most $6$ and vanishes at seven nodes, so it is zero. Now evaluate at $\zeta_p$. The second term vanishes, and in $P$ and $R$ only the first summand survives:
+\[
+P(\zeta_p)=b_pb_{2p}(\zeta_p-\zeta_{-p})(\zeta_p-\zeta_{4p}),\quad
+R(\zeta_p)=\cj{a_{2p}}a_p^2(\zeta_p-\zeta_{2p})(\zeta_p-\zeta_{4p})(\zeta_p-\zeta_{-p})^2 .
+\]
+The coefficients are nonzero and the four poles are distinct, so neither value is zero. This is a contradiction (\lean{Core.not\_two}).
+
+\begin{remark}
+Our first argument for this case was much longer. It used the opposite pairs that carry the doublets and ended in an elimination with several singular subcases. What it overlooked is that the two equations above have their bias pole at the same real point $\zeta_{2p}$, so that the bias can be removed at once. Nothing beyond the count of zeros is then needed.
+\end{remark}
+
+\subsection{One doublet}
+Let $\pm p$ carry the doublet. There are nine nodes and five poles, and $\zeta_p$ is real. The rows
+\[
+q^Y(p)=y_{-4p}^2+2y_{2p}y_{-p}+2c\,y_p,\qquad q^Y(-p)=y_{4p}^2+2y_{-2p}y_p+2c\,y_{-p}
+\]
+are the ones that \eqref{sq} attaches to the labels $\mp4p$, so they are in $N_0$. Multiply the first by $\cj{b_p}$, the second by $b_p$, and subtract. After clearing denominators this gives $\beta R=\alpha\,V\,L_{2p}L_{-2p}L_{4p}L_{-4p}$ at the nodes, with $\deg V\le3$ and
+\begin{align*}
+R={}&\cj{b_p}\,b_{-4p}^2L_p(L_{2p}L_{-2p}L_{4p})^2-b_p\,b_{4p}^2L_p(L_{2p}L_{-2p}L_{-4p})^2\\
+&+2\cj{b_p}^{\,2}b_{2p}L_{2p}(L_{-2p}L_{4p}L_{-4p})^2-2b_p^2\,b_{-2p}L_{-2p}(L_{2p}L_{4p}L_{-4p})^2 .
+\end{align*}
+The row $q^X(3p)$ gives $2\alpha P=\beta U$ at the nodes, with $\deg U\le3$ and
+\[
+P=a_pa_{2p}L_{-2p}L_{4p}L_{-4p}+a_{4p}\cj{a_p}L_{2p}L_{-2p}L_{-4p}+a_{-2p}a_{-4p}L_pL_{2p}L_{4p}.
+\]
+So $2PR-UV\,L_{2p}L_{-2p}L_{4p}L_{-4p}$, which has degree at most $10$, vanishes at the nine nodes. It also vanishes at $\zeta_{2p}$ and $\zeta_{-2p}$, because every summand of $R$ does. These two are not real, so we have eleven zeros and the polynomial is zero. But at $\zeta_{4p}$ the second term vanishes, while in $P$ and in $R$ exactly the second summand is nonzero. This is a contradiction (\lean{Core.not\_one}).
+
+\subsection{Three doublets}
+Now all three poles are real and there are five nodes. We index the labels $1,4,7$ by $i=0,1,2\in\Z/3$, so that twice the $i$-th label is minus the $(i+2)$-nd. For given $i$ put $j=i+1$ and $k=i+2$. Write $r=\alpha/\beta$, $d=2c/\beta$ and $K_i=\lambda_ia_i\cj{b_i}$, where $\lambda_i$ is the constant of Lemma~\ref{corr}. So $K_i$ is not a real multiple of $a_i^2$. In this subsection ``linear'' means of degree at most one, and different linear polynomials are not distinguished in the notation. From \eqref{sq}, \eqref{row} and Lemma~\ref{corr} we get, at the nodes,
+\begin{gather}
+r\bigl(a_i^2L_jL_k+2a_ja_kL_i^2\bigr)+d\,\cj{a_k}\,L_i^2L_j-K_iL_jL_k=(\text{linear})\cdot L_i,\label{Ei}\\
+rP=Q,\qquad P=\sum_ia_i\cj{a_{i+1}}L_{i+2},\quad Q\text{ linear}.\label{F}
+\end{gather}
+Multiply \eqref{Ei} by $a_k$ and take imaginary parts. With $p_i=\im(a_i^2a_k)$ and $e_i=\im(K_ia_k)$ this gives
+\begin{equation}\label{Gi}
+rA_i=B_i,\qquad A_i=p_iL_jL_k+2p_kL_i^2,\qquad B_i=e_iL_jL_k+(\text{linear})\cdot L_i .
+\end{equation}
+
+\case{All $p_i$ are nonzero.} If $p_i=0$ then $e_i\ne0$, since otherwise $K_i$ would be a real multiple of $a_i^2$. If $p_i=p_k=0$, then $A_i=0$, so $B_i$ vanishes at five nodes and is zero, but $B_i(\zeta_i)=e_i(\zeta_i-\zeta_j)(\zeta_i-\zeta_k)\neq0$. So $p_i$ and $p_{i+2}$ are never both zero. Suppose $p_i=0$. Then $p_k\neq0$ and, by the last statement for $j$, $p_j\neq0$. Now $A_i=2p_kL_i^2$ and $A_j=p_jL_kL_i$. Eliminating $r$ and cancelling $L_i$ gives $2p_kL_iB_j=p_jL_kB_i$ at five nodes. Both sides have degree at most $3$, so this is an identity, and it fails at $\zeta_i$.
+
+\case{The $A_i$ have no common zero, and their leading coefficients are not all zero.} Let $w$ be a common complex zero. If $L_i(w)=0$, then $p_iL_jL_k=0$ at $w$, which is false. So no $L_i(w)$ is zero. Multiplying $A_i(w)=0$ by $L_i(w)$ gives $p_iL_0L_1L_2=-2p_kL_i^3$ at $w$ for each $i$, and the product of the three equations gives $1=-8$. If all leading coefficients vanish, $p_i=-2p_{i+2}$ for all $i$, and again $1=-8$.
+
+\case{An impossible system.} There are no nonzero constants $m_i,g_i$ with $d\,m_iL_i^2L_j=g_iL_jL_k+(\text{linear})\cdot L_i$ at the nodes for every $i$. To see this, eliminate $d$ between $i$ and $j$ and cancel $L_j$. This gives
+\[
+m_jL_jL_k\bigl(g_iL_jL_k+(\text{linear})L_i\bigr)=m_iL_i^2\bigl(g_jL_kL_i+(\text{linear})L_j\bigr)
+\]
+at five nodes. The degrees are at most four, so it is an identity, and at $\zeta_i$ only the left side is nonzero.
+
+\case{Conclusion.} Suppose first that $P=0$. Put $\gamma_i=a_i\cj{a_{i+1}}$. Then $\sum\gamma_i=0$ and $\sum\gamma_i\zeta_{i+2}=0$. Eliminating $\gamma_{i+1}$ gives $\gamma_i(\zeta_k-\zeta_i)=-\gamma_k(\zeta_j-\zeta_i)$. Multiplying by $\cj{\gamma_k}$ shows that $\gamma_i\cj{\gamma_k}=a_i^2\,\cj{a_ja_k}$ is real. Now multiply \eqref{Ei} by $\cj{a_i}^{\,2}$ and take imaginary parts. The terms with $r$ disappear, and what remains is the impossible system with $m_i=-p_i$ and $g_i=\im(K_i\cj{a_i}^{\,2})$. These are nonzero.
+
+Suppose $P\ne0$. By \eqref{F} and \eqref{Gi}, $A_iQ=B_iP$ at five nodes. The degrees are at most three, so this is an identity. If $Q$ is not a multiple of $P$, there are two possibilities. If $P$ has degree one, it has a zero at which $Q$ does not vanish, and all $A_i$ vanish there. If $P$ is constant, $Q$ has degree one, and comparing degrees shows that the leading coefficients of all $A_i$ vanish. Both are impossible. So $Q=\kappa P$ and $B_i=\kappa A_i$ for all $i$. At each node some $A_i$ is nonzero, so $r=\kappa$ at every node, and $\kappa$ is real. Now \eqref{Ei} becomes the impossible system with $m_i=\cj{a_k}$ and $g_i=K_i-\kappa a_i^2$, which are nonzero (\lean{Core.not\_three}).
+
+\subsection{No doublets}
+There are eleven nodes and six poles. Put $\Pi=\prod_{l\in I}L_l$, $r=\alpha/\beta$ and $h=(2c/\beta)\,\Pi^2$. For $p\in I$ define polynomials of degree at most $11$ by
+\[
+n_p=\frac{L_{2p}}{a_{2p}}\,\Pi^2\Bigl(\frac{a_p^2}{L_p^2}+\frac{2a_{4p}a_{-2p}}{L_{4p}L_{-2p}}\Bigr),\qquad
+m_p=\frac{L_{2p}}{b_{2p}}\,\Pi^2\Bigl(\frac{b_p^2}{L_p^2}+\frac{2b_{4p}b_{-2p}}{L_{4p}L_{-2p}}\Bigr).
+\]
+By \eqref{sq}, \eqref{row} and Lemma~\ref{corr} there are $Q_p,V_p$ of degree at most $4$ such that at the nodes
+\begin{equation}\label{el}
+r\,n_p+h=L_{2p}\Pi\,Q_p,\qquad m_p+h=r\,L_{2p}\Pi\,V_p .
+\end{equation}
+The function $h$ does not depend on $p$. Moreover $n_p(\zeta_l)=0$ for $l\in I$, $l\ne p$, while $n_p(\zeta_p)\ne0$, and the same holds for $m_p$.
+
+\case{Step 1: uniqueness.} Consider pairs $(A,B)$ of polynomials of degree at most $4$ with $A=rB$ at the nodes. If $A(\zeta_l)=0$ for some $l$, then $A=B=0$. Indeed, for $l'\ne l$ the polynomial
+\[
+A(n_l-n_{l'})-B\,\Pi\,(L_{2l}Q_l-L_{2l'}Q_{l'})
+\]
+has degree at most $15$ and vanishes at the eleven nodes, by \eqref{el}, and at the five poles other than $\zeta_{l'}$. So it is zero, and its value at $\zeta_{l'}$ gives $A(\zeta_{l'})=0$. Thus $A$ has six zeros and is zero, and then $B$ has eleven. It follows that any two such pairs, the second of them nonzero, are proportional: subtract the multiple that makes $A(\zeta_1)=0$.
+
+\case{Step 2: proportional sides.} Let
+\[
+T_a=\Pi\Bigl(\frac{a_1a_2}{L_1L_2}+\frac{a_4a_8}{L_4L_8}+\frac{a_5a_7}{L_5L_7}\Bigr),\qquad
+T_a'=\Pi\Bigl(\frac{a_8a_7}{L_8L_7}+\frac{a_5a_1}{L_5L_1}+\frac{a_4a_2}{L_4L_2}\Bigr)
+\]
+(labels are read modulo $9$), and define $T_b,T_b'$ in the same way. They are nonzero, as one sees at $\zeta_1$. The rows $q^X(\pm3)$ and $q^Y(\pm3)$ show that $T_a,T_a'$ occur as second members $B$ of pairs, and $T_b,T_b'$ as first members $A$. By Step~1, $T_a'=\lambda T_a$ and $T_b'=\lambda'T_b$. Evaluating the first equation at the six poles gives
+\begin{equation}\label{rel}
+\begin{aligned}
+a_5(\zeta_1-\zeta_2)&=\lambda a_2(\zeta_1-\zeta_5),& a_2(\zeta_4-\zeta_8)&=\lambda a_8(\zeta_4-\zeta_2),& a_8(\zeta_7-\zeta_5)&=\lambda a_5(\zeta_7-\zeta_8),\\
+a_4(\zeta_2-\zeta_1)&=\lambda a_1(\zeta_2-\zeta_4),& a_7(\zeta_8-\zeta_4)&=\lambda a_4(\zeta_8-\zeta_7),& a_1(\zeta_5-\zeta_7)&=\lambda a_7(\zeta_5-\zeta_1).
+\end{aligned}
+\end{equation}
+The conjugate of the fifth equation is $a_2(\zeta_1-\zeta_5)=\cj\lambda\, a_5(\zeta_1-\zeta_2)$. With the first one this gives $|\lambda|=1$. The relations \eqref{rel} also hold for $b$ with $\lambda'$. Dividing, and putting $u_l=a_l/b_l$ and $\omega=\lambda/\lambda'$, we get
+\[
+u_5=\omega u_2,\quad u_2=\omega u_8,\quad u_8=\omega u_5,\quad u_4=\omega u_1,\quad u_7=\omega u_4,\quad u_1=\omega u_7 .
+\]
+Consequently $u_1u_2=u_4u_8=u_5u_7$, and $u_{4p}u_{7p}=u_p^2$ for every $p\in I$. The first of these says that $T_a$ is a constant multiple of $T_b$. The second, with $7p=-2p$, says that $m_p$ is a constant multiple of $n_p$. Finally, a pair with second member $T_a$ and a pair with first member $T_b$ are proportional by Step~1. So there is a constant $\rho\neq0$ such that $(\rho T_a,T_a)$ is a pair, and $r=\rho$ at every node where $T_a\ne0$.
+
+\case{Step 3: four exceptional nodes.} Let $E$ be the set of nodes with $r\neq\rho$. Then $T_a$ vanishes on $E$, so $|E|\le4$. If $|E|\le3$, put $G=\prod_{e\in E}(s-e)$. Then $(\rho G,G)$ and $(\rho sG,sG)$ are pairs that are not proportional, against Step~1. So $|E|=4$. Next, the polynomial
+\[
+\rho T_an_p-T_a\,L_{2p}\Pi Q_p-T_am_p+\rho T_a\,L_{2p}\Pi V_p
+\]
+has degree at most $15$. It vanishes at the nodes: by \eqref{el} and $\rho T_a=rT_a$, the first two terms add up to $-hT_a$ there, and so do $T_am_p-\rho T_aL_{2p}\Pi V_p$. It also vanishes at the five poles other than $\zeta_p$. So it is zero. By Step~1, $T_a(\zeta_p)\ne0$, and evaluating at $\zeta_p$ gives $m_p(\zeta_p)=\rho\,n_p(\zeta_p)$. As $m_p$ is a multiple of $n_p$, we have $m_p=\rho n_p$. At the seven nodes outside $E$, \eqref{el} now gives $Q_p=\rho V_p$, and this is then an identity. Going back to \eqref{el} on $E$, we find $(r-\rho)(n_p+L_{2p}\Pi V_p)=0$, that is, $n_p=-L_{2p}\Pi V_p$ on $E$.
+
+\case{Step 4: a cubic.} Let $W_1=(\zeta_4-\zeta_7)L_1$, $W_4=(\zeta_7-\zeta_1)L_4$ and $W_7=(\zeta_1-\zeta_4)L_7$. Their sum is zero. At a node outside $E$ the numbers $n_p-L_{2p}\Pi V_p$ all equal $-h/\rho$, so the polynomial
+\[
+\sum_{p=1,4,7}W_p\,(n_p-L_{2p}\Pi V_p)
+\]
+vanishes there. It also vanishes at the six poles, since $W_p(\zeta_p)=0$. It has degree at most $12$ and at least $13$ zeros, so it is zero. On $E$ it equals $2\sum W_pn_p$. Removing the common factor $(L_2L_5L_8)^2L_1L_4L_7$, we see that the polynomial
+\begin{align*}
+\Theta={}&(\zeta_4-\zeta_7)\tfrac{L_2}{a_2}\bigl(a_1^2L_4L_7+2a_4a_7L_1^2\bigr)
++(\zeta_7-\zeta_1)\tfrac{L_8}{a_8}\bigl(a_4^2L_7L_1+2a_7a_1L_4^2\bigr)\\
+&+(\zeta_1-\zeta_4)\tfrac{L_5}{a_5}\bigl(a_7^2L_1L_4+2a_1a_4L_7^2\bigr)
+\end{align*}
+of degree at most $3$ vanishes at the four points of $E$. So $\Theta=0$.
+
+\case{Step 5: the contradiction.} Put $\pi_0=a_1(\zeta_4-\zeta_7)$, $\pi_1=a_4(\zeta_7-\zeta_1)$, $\pi_2=a_7(\zeta_1-\zeta_4)$. These are nonzero. By the second row of \eqref{rel}, the linear polynomials $\pi_1W_1-\lambda\pi_0W_4$, $\pi_2W_4-\lambda\pi_1W_7$ and $\pi_0W_7-\lambda\pi_2W_1$ vanish at $\zeta_2$, $\zeta_8$ and $\zeta_5$. So they equal $\sigma_0L_2$, $\sigma_1L_8$ and $\sigma_2L_5$ with constants $\sigma_i$. At $\zeta_4$ we have $W_4=0$ and $W_7=-W_1\neq0$. Hence $\sigma_0\ne0$ and $\sigma_1(\zeta_4-\zeta_8)=\lambda\sigma_0(\zeta_4-\zeta_2)$, and the second equation of \eqref{rel} gives $a_8\sigma_1=a_2\sigma_0$. In the same way, evaluating at $\zeta_1$ and using the first equation of \eqref{rel} gives $a_5\sigma_2=a_2\sigma_0$. With $\delta=1/(a_2\sigma_0)$ we therefore have
+\[
+\frac{L_2}{a_2}=\delta(\pi_1W_1-\lambda\pi_0W_4),\quad \frac{L_8}{a_8}=\delta(\pi_2W_4-\lambda\pi_1W_7),\quad \frac{L_5}{a_5}=\delta(\pi_0W_7-\lambda\pi_2W_1).
+\]
+Substituting, and using $L_1=W_1/(\zeta_4-\zeta_7)$ and so on, we find that $\Theta$ is a nonzero constant times
+\begin{align*}
+&(\pi_1W_1-\lambda\pi_0W_4)(\pi_0^2W_4W_7+2\pi_1\pi_2W_1^2)+(\pi_2W_4-\lambda\pi_1W_7)(\pi_1^2W_7W_1+2\pi_2\pi_0W_4^2)\\
+&\qquad+(\pi_0W_7-\lambda\pi_2W_1)(\pi_2^2W_1W_4+2\pi_0\pi_1W_7^2).
+\end{align*}
+Here $W_7=-W_1-W_4$. The ratio $W_1:W_4$ takes infinitely many values, so this vanishes identically as a cubic form in $W_1,W_4$. Its values at $(0,1)$, $(1,0)$ and $(1,-1)$ and its coefficient of $W_1W_4^2$ give
+\begin{align*}
+f_1&:=\lambda\pi_0^2+2\lambda\pi_1\pi_2-2\pi_0\pi_1+2\pi_2^2=0,\\
+f_2&:=\lambda\pi_1^2+2\lambda\pi_0\pi_2-2\pi_1\pi_2+2\pi_0^2=0,\\
+f_3&:=\lambda\pi_2^2+2\lambda\pi_0\pi_1-2\pi_0\pi_2+2\pi_1^2=0,\\
+f_4&:=\lambda(\pi_0^3-\pi_1^3)-7\pi_0^2\pi_1-\pi_0\pi_2^2-\pi_1^2\pi_2=0 .
+\end{align*}
+Direct expansion shows that
+\begin{align*}
+&2\bigl(2\lambda^2\pi_1\pi_2-18\lambda\pi_0\pi_1-6\lambda\pi_2^2+16\pi_0\pi_2-9\lambda^2\pi_0^2\bigr)f_1
++8\bigl(2\pi_1\pi_2-\lambda^2\pi_2^2+6\lambda\pi_0\pi_2-9\pi_0^2\bigr)f_2\\
+&\qquad+8\pi_2\bigl(3\pi_2+2\lambda^2\pi_0\bigr)f_3+16\pi_2f_4=-18\,\pi_0^4\,(\lambda^3+8).
+\end{align*}
+Since $\pi_0\ne0$ we get $\lambda^3=-8$, contradicting $|\lambda|=1$ (\lean{Core.not\_zero}).
+
+\medskip
+The four cases exhaust the possibilities for $g$. So there is no core, no exact network of width $15$ exists, and Theorem~\ref{main} is proved. \qed
+
+\section{The formal proof}\label{formal}
+
+The theorem is formalized in Lean~4 \cite{Lean4} (version 4.37.1) on top of Mathlib \cite{Mathlib}, in about $12{,}800$ lines. The final statement, \lean{min\_width\_explicit}, spells out every definition: there are real tables satisfying \eqref{net} for $p=9$ and $H=16$, and there are none for any $H<16$.
+
+The files contain no \lean{sorry}, no axioms of their own and no use of \lean{native\_decide}. Lean reports that the theorem depends on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, the three standard axioms. We replayed the project files with \lean{leanchecker}. We also exported the final theorem with everything it depends on and checked it with \lean{nanoda}, a type checker for Lean written independently in Rust, which accepted all $65{,}802$ declarations.
+
+What has been checked in this way is the theorem, not the text of this paper. The proof above follows the same route as the formal one, and a separate script checks the displayed polynomial identities, but in a few places the formal proof arranges the argument differently.
+
+\section{Closing remarks}
+
+The argument uses $p=9$ in many places. The frequencies prime to $3$ form a single cycle of three pairs under doubling, the pair $\pm3$ splits off, and there is very little slack in \eqref{budget}. We do not know how to extend the argument to larger moduli. With Theorem~\ref{main} and the values reported in \cite{Issue2}, the formula $H_{\min}(p)=2p-2$ holds for $p=3,5,7,9$. It is false in general, because $H_{\min}(15)\le27$ \cite{Issue94}. We do not know whether it holds for any larger $p$.
+
+It is worth noting that the scales $\alpha_t$, $\beta_t$ and the biases are never determined. In the last three sections they are only eliminated, and the rows of frequency $\pm3$ are what makes this possible.
+
+\section*{How this work was done}
+This work was AI-assisted.
+
+\section*{Acknowledgements}
+The problem comes from the MAIS list \cite{MAIS}. This paper builds on the results reported there by Iris Shi and Mitchell Owen \cite{Issue2} and by the Seinari group \cite{Issue94}.
+
+\begin{thebibliography}{9}
+\bibitem{Gromov} A.~Gromov, \emph{Grokking modular arithmetic}, \href{https://arxiv.org/abs/2301.02679}{arXiv:2301.02679}, 2023.
+\bibitem{LP} B.~Lovitz and F.~Petrov, \emph{A generalization of Kruskal's theorem on tensor decomposition}, Forum of Mathematics, Sigma \textbf{11} (2023), \href{https://doi.org/10.1017/fms.2023.20}{doi:10.1017/fms.2023.20}.
+\bibitem{MAIS} Math for AI Safety, \emph{Open problem MAIS-O62}, \href{https://github.com/Math-for-AI-Safety/MAIS/blob/main/open-problems/MAIS-O62.md}{github.com/Math-for-AI-Safety/MAIS}, 2026.
+\bibitem{Issue2} I.~Shi, with later comments by M.~Owen, \emph{MAIS-O62 width lower bound for all $p$; minimum width found for $p=3$}, \href{https://github.com/Math-for-AI-Safety/MAIS/issues/2}{MAIS issue 2}, 2026.
+\bibitem{Issue94} Seinari (Talya and Sara), \emph{MAIS-O62: lower bound $(3p+3)/2$ for all odd $p\ge7$, $H_{\min}(15)\le27$ refutes $2p-2$, and $H_{\min}(9)\in\{15,16\}$}, \href{https://github.com/Math-for-AI-Safety/MAIS/issues/94}{MAIS issue 94}, 21 December 2026.
+\bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical library}, CPP 2020, 367--381, \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\bibitem{Morwani} D.~Morwani, B.~L.~Edelman, C.-A.~Oncescu, R.~Zhao and S.~Kakade, \emph{Feature emergence via margin maximization: case studies in algebraic tasks}, ICLR 2024, \href{https://arxiv.org/abs/2311.07568}{arXiv:2311.07568}.
+\bibitem{Lean4} L.~de Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, CADE 28, Springer, 2021, 625--635, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+\end{thebibliography}
+\end{document}
