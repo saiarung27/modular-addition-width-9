@@ -7,7 +7,7 @@ Lean 4.37.1 with Mathlib v4.37.1. From this directory, run `lake exe cache get` 
 The files contain no `sorry`, no added axiom and no `native_decide`. The theorem depends on `propext`, `Classical.choice` and `Quot.sound` only. Checks run on 21 December 2026:
 
 - `lake build` from an empty build directory.
-- `leanchecker` on all project modules, which replays their declarations through Lean's kernel.
+- `leanchecker` on all 36 project modules, which replays their declarations through Lean's kernel. They were run in small groups: replaying everything at once ran out of memory on a 15 GB machine. The root file was replayed on its own as a copy under another name.
 - `nanoda_bin` 0.4.31, an independent type checker written in Rust, on an export of `min_width`, `min_width_explicit` and everything they depend on, including the Mathlib parts. It accepted 65,802 declarations with only the three axioms above permitted.
 
 These checks show that the formal statement is a theorem. Whether the formal statement matches the intended question is for a reader to judge from `Statement.lean`, which is short.

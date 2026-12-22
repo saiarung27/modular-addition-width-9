@@ -20,7 +20,7 @@
 \newcommand{\lean}[1]{\texttt{#1}}
 \newcommand{\case}[1]{\medskip\noindent\emph{#1}}
 \title{The minimum width of an exact quadratic network\\ for addition modulo nine}
-\author{Sai Arun Gunuganti}
+\author{Sai Arun Gunuganti\\[2pt] {\normalsize with GPT-6.3 Astra and Claude Opus 5.6}}
 \date{Draft, 21 December 2026}
 \begin{document}
 \maketitle
@@ -42,7 +42,7 @@ There is no output bias. A constant can be produced by a unit with $u_j+v_j$ con
 $H_{\min}(9)=16$.
 \end{theorem}
 
-\paragraph{What was known.} Shi proved $H_{\min}(p)\ge(3p-1)/2$ for odd $p\geq 3$ and $H_{\min}(3)=4$, and Owen, in the same discussion, reported $H_{\min}(5)=8$ and $H_{\min}(7)=12$ and asked whether $H_{\min}(p)=2p-2$ in general \cite{Issue2}. The later report \cite{Issue94} proves $H_{\min}(p)\ge(3p+3)/2$ for odd $p\ge7$. For $p=9$ this gives $15$, and together with a network of width $16$ it leaves $H_{\min}(9)\in\{15,16\}$. Numerical searches at width $15$ described there found no exact solution, and the authors are clear that this proves nothing. We reprove the lower bound of $15$ along the way, since our argument needs the structure behind it.
+\paragraph{What was known.} Shi and Opus proved $H_{\min}(p)\ge(3p-1)/2$ for odd $p\geq 3$ and $H_{\min}(3)=4$. In the same discussion, Owen and Claude Opus 5.5 gave Lean proofs of $H_{\min}(5)=8$ and $H_{\min}(7)=12$, and Owen asked whether $H_{\min}(p)=2p-2$ in general \cite{Issue2}. The later report \cite{Issue94} proves $H_{\min}(p)\ge(3p+3)/2$ for odd $p\ge7$. For $p=9$ this gives $15$, and together with a network of width $16$ it leaves $H_{\min}(9)\in\{15,16\}$. Numerical searches at width $15$ described there found no exact solution, and the authors are clear that this proves nothing. We reprove the lower bound of $15$ along the way, since our argument needs the structure behind it.
 
 \paragraph{How the proof goes.} Take a network of width $15$ and expand each square in characters of $\Z/9$. The part depending on both inputs is a rank-one matrix. These matrices must span the eight diagonal units, and a dimension count leaves almost no room. What survives is a block of eleven independent rank-one matrices carrying the frequencies prime to $3$ (Section~\ref{reduction}). In that block each product turns out to be either supported on a single pair of opposite frequencies or nonzero in every coordinate. The first kind comes in twos, so there are $11$, $9$, $7$ or $5$ products of the second kind (Section~\ref{core}). Those have a common parametrization by rational functions of one real variable (Section~\ref{chart}), and in each of the four cases we write down a polynomial with more zeros than its degree allows (Section~\ref{cases}).
 
@@ -289,6 +289,8 @@ We call two products pure at the same pair a \emph{doublet}. Let $g$ be the numb
 
 Choose a set of labels $\Lambda\subset I$ containing both $p$ and $-p$ if the pair has no doublet, and exactly one of them if it has one. Then $|\Lambda|=6-g$.
 
+The network of width $12$ for $p=7$ found by Owen and Claude Opus 5.5 has a related feature: five of its units lie on one rational curve \cite{Issue2}. Here we show that such a parametrization is forced.
+
 By Proposition~\ref{pure}, if $\pm p$ has a doublet, then $x_{-p}$ is a constant multiple of $x_p$ at all $t$ outside the doublet, in particular on $D$, and the same holds for $y$ and $z$. Let $N_0$ be the space of rows in $N$ that vanish off $D$.
 
 \begin{lemma}\label{indep}
@@ -512,7 +514,7 @@ The four cases exhaust the possibilities for $g$. So there is no core, no exact 
 
 The theorem is formalized in Lean~4 \cite{Lean4} (version 4.37.1) on top of Mathlib \cite{Mathlib}, in about $12{,}800$ lines. The files are at \url{https://github.com/saiarung27/modular-addition-width-9}. The final statement, \lean{min\_width\_explicit}, spells out every definition: there are real tables satisfying \eqref{net} for $p=9$ and $H=16$, and there are none for any $H<16$.
 
-The files contain no \lean{sorry}, no axioms of their own and no use of \lean{native\_decide}. Lean reports that the theorem depends on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, the three standard axioms. We replayed the project files with \lean{leanchecker}. We also exported the final theorem with everything it depends on and checked it with \lean{nanoda}, a type checker for Lean written independently in Rust, which accepted all $65{,}802$ declarations.
+The files contain no \lean{sorry}, no axioms of their own and no use of \lean{native\_decide}. Lean reports that the theorem depends on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, the three standard axioms. We replayed the $35$ modules that make up the proof with \lean{leanchecker}. We also exported the final theorem with everything it depends on and checked it with \lean{nanoda}, a type checker for Lean written independently in Rust, which accepted all $65{,}802$ declarations.
 
 What has been checked in this way is the theorem, not the text of this paper. The proof above follows the same route as the formal one, and a separate script checks the displayed polynomial identities, but in a few places the formal proof arranges the argument differently.
 
@@ -526,13 +528,13 @@ It is worth noting that the scales $\alpha_t$, $\beta_t$ and the biases are neve
 This work was co-authored with GPT-6.3 Astra (OpenAI) and Claude Opus 5.6 (Anthropic). GPT-6.3 Astra started the work and produced the first version of the proof. Claude Opus 5.6 checked and revised the proof, wrote the Lean formalization and drafted this text.
 
 \section*{Acknowledgements}
-The problem comes from the MAIS list \cite{MAIS}. This paper builds on the results reported there by Iris Shi and Mitchell Owen \cite{Issue2} and by the Seinari group \cite{Issue94}.
+The problem comes from the MAIS list \cite{MAIS}. This paper builds on the results reported there by Iris Shi with Opus and by Mitchell Owen with Claude Opus 5.5 \cite{Issue2}, and by the Seinari group \cite{Issue94}.
 
 \begin{thebibliography}{9}
 \bibitem{Gromov} A.~Gromov, \emph{Grokking modular arithmetic}, \href{https://arxiv.org/abs/2301.02679}{arXiv:2301.02679}, 2023.
 \bibitem{LP} B.~Lovitz and F.~Petrov, \emph{A generalization of Kruskal's theorem on tensor decomposition}, Forum of Mathematics, Sigma \textbf{11} (2023), \href{https://doi.org/10.1017/fms.2023.20}{doi:10.1017/fms.2023.20}.
-\bibitem{MAIS} \emph{Minimal network width for exact modular addition}, open problem MAIS-O62, directed by L.~Levine, Math for AI Safety, \href{https://github.com/Math-for-AI-Safety/MAIS/blob/main/open-problems/MAIS-O62.md}{github.com/Math-for-AI-Safety/MAIS}, 2026.
-\bibitem{Issue2} I.~Shi, with later comments by M.~Owen, \emph{MAIS-O62 width lower bound for all $p$; minimum width found for $p=3$}, \href{https://github.com/Math-for-AI-Safety/MAIS/issues/2}{MAIS issue 2}, 2026.
+\bibitem{MAIS} \emph{Minimal network width for exact modular addition}, open problem MAIS-O62, authored by Claude Fable 5, directed by L.~Levine, Math for AI Safety, \href{https://github.com/Math-for-AI-Safety/MAIS/blob/main/open-problems/MAIS-O62.md}{github.com/Math-for-AI-Safety/MAIS}, 2026.
+\bibitem{Issue2} I.~Shi and Opus, with later comments by M.~Owen with Claude Opus 5.5, \emph{MAIS-O62 width lower bound for all $p$; minimum width found for $p=3$}, \href{https://github.com/Math-for-AI-Safety/MAIS/issues/2}{MAIS issue 2}, 2026.
 \bibitem{Issue94} Seinari (Talya and Sara), \emph{MAIS-O62: lower bound $(3p+3)/2$ for all odd $p\ge7$, $H_{\min}(15)\le27$ refutes $2p-2$, and $H_{\min}(9)\in\{15,16\}$}, \href{https://github.com/Math-for-AI-Safety/MAIS/issues/94}{MAIS issue 94}, 21 December 2026.
 \bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical library}, CPP 2020, 367--381, \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
 \bibitem{Morwani} D.~Morwani, B.~L.~Edelman, C.-A.~Oncescu, R.~Zhao and S.~Kakade, \emph{Feature emergence via margin maximization: case studies in algebraic tasks}, ICLR 2024, \href{https://arxiv.org/abs/2311.07568}{arXiv:2311.07568}.
