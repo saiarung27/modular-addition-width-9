@@ -21,7 +21,7 @@
 \newcommand{\case}[1]{\medskip\noindent\emph{#1}}
 \title{The minimum width of an exact quadratic network\\ for addition modulo nine}
 \author{Sai Arun Gunuganti}
-\date{Private draft, 21 December 2026}
+\date{Draft, 21 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -510,7 +510,7 @@ The four cases exhaust the possibilities for $g$. So there is no core, no exact 
 
 \section{The formal proof}\label{formal}
 
-The theorem is formalized in Lean~4 \cite{Lean4} (version 4.37.1) on top of Mathlib \cite{Mathlib}, in about $12{,}800$ lines. The final statement, \lean{min\_width\_explicit}, spells out every definition: there are real tables satisfying \eqref{net} for $p=9$ and $H=16$, and there are none for any $H<16$.
+The theorem is formalized in Lean~4 \cite{Lean4} (version 4.37.1) on top of Mathlib \cite{Mathlib}, in about $12{,}800$ lines. The files are at \url{https://github.com/saiarung27/modular-addition-width-9}. The final statement, \lean{min\_width\_explicit}, spells out every definition: there are real tables satisfying \eqref{net} for $p=9$ and $H=16$, and there are none for any $H<16$.
 
 The files contain no \lean{sorry}, no axioms of their own and no use of \lean{native\_decide}. Lean reports that the theorem depends on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, the three standard axioms. We replayed the project files with \lean{leanchecker}. We also exported the final theorem with everything it depends on and checked it with \lean{nanoda}, a type checker for Lean written independently in Rust, which accepted all $65{,}802$ declarations.
 
@@ -522,8 +522,8 @@ The argument uses $p=9$ in many places. The frequencies prime to $3$ form a sing
 
 It is worth noting that the scales $\alpha_t$, $\beta_t$ and the biases are never determined. In Section~\ref{cases} they are only eliminated, and the rows of frequency $\pm3$ are what makes this possible.
 
-\section*{Statement}
-This work was AI-assisted.
+\section*{Use of AI}
+Claude Opus 5.6 (Anthropic) was used to develop the proof, to write the Lean formalization and to draft this text. Another AI assistant was used for an earlier version of the proof. The author takes responsibility for the content.
 
 \section*{Acknowledgements}
 The problem comes from the MAIS list \cite{MAIS}. This paper builds on the results reported there by Iris Shi and Mitchell Owen \cite{Issue2} and by the Seinari group \cite{Issue94}.
