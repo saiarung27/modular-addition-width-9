@@ -12,8 +12,15 @@ for all 729 triples. An argmax match does not suffice.
 
 ## Current status
 
-[Issue 94](https://github.com/Math-for-AI-Safety/MAIS/issues/94) reports a lower bound of 15 and an upper bound of 16, with [Lean sources](https://github.com/seinari-ai/mais-lean/tree/a06426c21b532baa8c0fbd8978fb888a3a1ac759/MAIS/O62).
-The published code has not been independently rebuilt here. [Earlier results](https://github.com/Math-for-AI-Safety/MAIS/issues/2) address moduli 3, 5 and 7.
+**The answer is no: width 15 is impossible, so the minimum width is exactly 16.** This is proved in Lean 4. The theorem is `MaisO62.min_width_explicit` in [`formal/MaisO62/Final.lean`](formal/MaisO62/Final.lean), and [`formal/README.md`](formal/README.md) records how it was checked.
+
+- [`paper/width16.pdf`](paper/width16.pdf) is a private draft with a complete written proof.
+- [`continuation/`](continuation/README.md) holds the earlier paper proof, its audit and the check scripts.
+- The sections below and the `handoff/`, `followup/` and `reduction.md` material are the working history. Statements there that a case is open are superseded.
+
+The formula above is the one in the official problem, compared on 21 December 2026. The official question asks for every odd p. This repository settles p = 9 only.
+
+No human expert has reviewed the written proof. Nothing here has been published. [Issue 94](https://github.com/Math-for-AI-Safety/MAIS/issues/94) reported the bounds 15 and 16 independently, and [issue 2](https://github.com/Math-for-AI-Safety/MAIS/issues/2) has the results for moduli 3, 5 and 7. Repeat the literature check on the day of any release.
 
 ## Exact control
 
@@ -25,7 +32,7 @@ The other four units together supply one third of the indicator of equality modu
 
 The verifier operates on integer polynomials modulo Φ₃₆(t) = t¹² − t⁶ + 1. The choice t = exp(2πi/36) gives i = t⁹ and exp(2πi/9) = t⁴. The sixfold input and eighteenfold output scaling clears denominators. No floating-point tolerance is used. The deletion tests check corruption of these fixed weights only. They say nothing about retrained width-15 networks.
 
-## Proposed reduction
+## Proposed reduction (working history)
 
 Read [the argument](reduction.md) for a proposed restriction on any hypothetical width-15 solution. Section 7 proposes an exclusion of rank 13. The rank-14 case is still open in this draft. Run `python3 cases.py` to reproduce the small final enumeration. It checks the arithmetic consequences of the lemmas, not the lemmas themselves.
 

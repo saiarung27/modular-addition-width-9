@@ -36,7 +36,7 @@ Let $u_j,v_j,w_j\colon \Z/p\to\R$ for $1\le j\le H$. These tables form an \emph{
 \begin{equation}\label{net}
 \sum_{j=1}^{H} w_j(c)\,\bigl(u_j(a)+v_j(b)\bigr)^2=\one[a+b\equiv c \bmod p]\qquad\text{for all }a,b,c\in\Z/p .
 \end{equation}
-There is no output bias. A constant can be produced by a unit with $u_j+v_j$ constant, and that unit counts. Write $H_{\min}(p)$ for the smallest possible $H$. Determining $H_{\min}(p)$ is problem MAIS-O62 in an open problem list \cite{MAIS}.
+There is no output bias. A constant can be produced by a unit with $u_j+v_j$ constant, and that unit counts. Write $H_{\min}(p)$ for the smallest possible $H$. Determining $H_{\min}(p)$ for every odd $p\ge3$ is problem MAIS-O62 in an open problem list \cite{MAIS}; there the numbers $w_j(0),\dots,w_j(p-1)$ appear as the entries of an output column $V_j\in\R^p$. We settle the case $p=9$.
 
 \begin{theorem}\label{main}
 $H_{\min}(9)=16$.
@@ -531,7 +531,7 @@ The problem comes from the MAIS list \cite{MAIS}. This paper builds on the resul
 \begin{thebibliography}{9}
 \bibitem{Gromov} A.~Gromov, \emph{Grokking modular arithmetic}, \href{https://arxiv.org/abs/2301.02679}{arXiv:2301.02679}, 2023.
 \bibitem{LP} B.~Lovitz and F.~Petrov, \emph{A generalization of Kruskal's theorem on tensor decomposition}, Forum of Mathematics, Sigma \textbf{11} (2023), \href{https://doi.org/10.1017/fms.2023.20}{doi:10.1017/fms.2023.20}.
-\bibitem{MAIS} Math for AI Safety, \emph{Open problem MAIS-O62}, \href{https://github.com/Math-for-AI-Safety/MAIS/blob/main/open-problems/MAIS-O62.md}{github.com/Math-for-AI-Safety/MAIS}, 2026.
+\bibitem{MAIS} \emph{Minimal network width for exact modular addition}, open problem MAIS-O62, directed by L.~Levine, Math for AI Safety, \href{https://github.com/Math-for-AI-Safety/MAIS/blob/main/open-problems/MAIS-O62.md}{github.com/Math-for-AI-Safety/MAIS}, 2026.
 \bibitem{Issue2} I.~Shi, with later comments by M.~Owen, \emph{MAIS-O62 width lower bound for all $p$; minimum width found for $p=3$}, \href{https://github.com/Math-for-AI-Safety/MAIS/issues/2}{MAIS issue 2}, 2026.
 \bibitem{Issue94} Seinari (Talya and Sara), \emph{MAIS-O62: lower bound $(3p+3)/2$ for all odd $p\ge7$, $H_{\min}(15)\le27$ refutes $2p-2$, and $H_{\min}(9)\in\{15,16\}$}, \href{https://github.com/Math-for-AI-Safety/MAIS/issues/94}{MAIS issue 94}, 21 December 2026.
 \bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical library}, CPP 2020, 367--381, \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
