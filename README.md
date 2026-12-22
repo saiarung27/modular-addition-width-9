@@ -55,3 +55,10 @@ The theorem is machine-checked. The written paper has not been refereed.
 ## Earlier work
 
 The bounds 15 and 16 for p = 9 were reported in [MAIS issue 94](https://github.com/Math-for-AI-Safety/MAIS/issues/94). Results for p = 3, 5 and 7 are in [MAIS issue 2](https://github.com/Math-for-AI-Safety/MAIS/issues/2). The paper gives full references.
+
+## License
+
+Copyright 2026 Sai Arun Gunuganti.
+
+- The paper, meaning everything in `paper/`, is under [CC BY 4.0](paper/LICENSE).
+- Everything else, including the Lean code and the scripts, is under [Apache 2.0](LICENSE).
