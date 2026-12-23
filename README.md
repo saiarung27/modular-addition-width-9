@@ -5,7 +5,7 @@
 Let u_j, v_j, w_j be real tables on Z/9 for j = 1, ..., H. They form an exact network of width H if
 
 $$
-\sum_{j=1}^{H} w_j(c)\,(u_j(a)+v_j(b))^2 = \mathbf{1}[a+b\equiv c \bmod 9]
+\sum_{j=1}^{H} w_j(c)(u_j(a)+v_j(b))^2 = \mathbf{1}[a+b\equiv c \bmod 9]
 \qquad\text{for all } a,b,c .
 $$
 

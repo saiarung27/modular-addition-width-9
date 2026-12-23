@@ -7,7 +7,7 @@ Lean 4.37.1 with Mathlib v4.37.1. From this directory, run `lake exe cache get` 
 The files contain no `sorry`, no added axiom and no `native_decide`. The theorem depends on `propext`, `Classical.choice` and `Quot.sound` only. Checks run on 21 December 2026:
 
 - `lake build` from an empty build directory.
-- `leanchecker` on all 36 project modules, which replays their declarations through Lean's kernel. They were run in small groups: replaying everything at once ran out of memory on a 15 GB machine. The root file was replayed on its own as a copy under another name.
+- `leanchecker` on all 36 project modules, which replays their declarations through Lean's kernel. They were run in small groups: replaying everything at once ran out of memory on a 15 GB machine. The root file was replayed on its own as a copy under another name. On 22 December 2026 Lorenzo Vella [reported](https://github.com/Math-for-AI-Safety/MAIS/issues/102) that his group had replayed all 36 modules in one run on a 64 GB machine.
 - `nanoda_bin` 0.4.31, an independent type checker written in Rust, on an export of `min_width`, `min_width_explicit` and everything they depend on, including the Mathlib parts. It accepted 65,802 declarations with only the three axioms above permitted.
 
 These checks show that the formal statement is a theorem. Whether the formal statement matches the intended question is for a reader to judge from `Statement.lean`, which is short.
@@ -34,9 +34,12 @@ These checks show that the formal statement is a theorem. Whether the formal sta
 | `Small.lean` | `Core.out_five`, readout supports have at least five positions | Lemma 9 |
 | `Quad.lean`, `Middle.lean` | minimum support four and five are impossible | Proposition 11 |
 | `Six.lean` | with supports of at least six, omissions are common pure pairs | Proposition 12 |
-| `Three.lean` | `Core.no_three` and `Core.omission` | Proposition 10 |
+| `Three.lean` | `Core.no_three`: no input row has a support of size three (`Core.out_five` in `Small.lean` covers the readout) | Proposition 10 |
+| | `Core.all_six`: every support has at least six positions | Proposition 11 |
+| | `Core.omission`: a zero in any factor forces a common pure pair | Proposition 12 |
 | `Dense.lean` | `Aligned.doublets`, pure products come in doublets, and `Param.diag`, `Param.triple`, an abstract common parametrization | Propositions 12 and 14 |
-| `Apply.lean` | `Aligned.param`: the parametrization holds for every core, whatever the number of doublets | Lemma 13, Proposition 14 |
+| `Apply.lean` | `Aligned.propX`, `Aligned.propY`, `Aligned.propZ`: away from a doublet, its two opposite coordinates are proportional | Proposition 12, last statement |
+| | `Aligned.param`: the parametrization holds for every core, whatever the number of doublets | Lemma 13, Proposition 14 |
 | `Chart.lean`, `Rows.lean` | Real nodes, common poles and real scales; zero bias on doublets; the corrections and their phase (`Core.CC.nonreal`) | Proposition 14, Lemma 15 |
 | `Five.lean`, `CoreFive.lean` | `Core.not_three`: no core has three doublets | Section 6.3 |
 | `CoreNine.lean` | `Core.not_one`: no core has exactly one doublet | Section 6.2 |
